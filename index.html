@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>saltter v0.2.0</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Noto Sans JP & M PLUS Rounded 1c -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Hiragino Kaku Gothic ProN"', '"Yu Gothic"', 'Meiryo', 'sans-serif'],
+            logo: ['"M PLUS Rounded 1c"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            salt: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-salt-500 selection:text-white">
+
+  <!-- トースト通知 -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ==================== タイトル画面 ==================== -->
+  <section id="title-screen" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-50 via-sky-50/60 to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 p-4 sm:p-8">
+    <header class="max-w-4xl w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-full bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow-sm">
+        <span id="firebase-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="firebase-status-text" class="text-slate-600 dark:text-slate-300">Firebase オンライン接続 (v0.2.0)</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openRulesModal()" class="px-3 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-salt-500"></i>
+          <span class="hidden sm:inline">ルール・規約</span>
+        </button>
+        <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition cursor-pointer" title="テーマ切替">
+          <i class="fa-solid fa-moon dark:hidden text-slate-700"></i>
+          <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+        </button>
+        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition cursor-pointer" title="設定">
+          <i class="fa-solid fa-gear text-slate-700 dark:text-slate-200"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-3xl w-full mx-auto my-auto py-8 flex flex-col items-center text-center">
+      <!-- SVGロゴ（ライトモード：黒 / ダークモード：白） -->
+      <div class="mb-5 text-slate-950 dark:text-white transition-colors duration-200 select-none">
+        <svg class="w-64 sm:w-80 md:w-96 h-auto mx-auto" viewBox="0 0 420 130" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="saltter ロゴ">
+          <g transform="translate(56, 46) rotate(-42)">
+            <rect x="-21" y="-26" width="42" height="44" rx="10" stroke="currentColor" stroke-width="6.5" fill="none" />
+            <path d="M -14 11 L 14 11 L 14 -6 Z" fill="currentColor" />
+            <rect x="-22" y="17" width="44" height="15" rx="7.5" fill="currentColor" />
+            <circle cx="-10" cy="24.5" r="2.2" class="fill-slate-50 dark:fill-slate-950" />
+            <circle cx="0" cy="24.5" r="2.2" class="fill-slate-50 dark:fill-slate-950" />
+            <circle cx="10" cy="24.5" r="2.2" class="fill-slate-50 dark:fill-slate-950" />
+          </g>
+          <circle cx="33" cy="83" r="3.4" fill="currentColor" />
+          <circle cx="44" cy="90" r="2.8" fill="currentColor" />
+          <circle cx="31" cy="96" r="2.5" fill="currentColor" />
+          <path d="M 16 116 Q 13 116 15 113 L 35 101 Q 38 99 41 101 L 61 113 Q 63 116 60 116 Z" fill="currentColor" />
+          <text x="116" y="95" fill="currentColor" font-family="'M PLUS Rounded 1c', 'Arial Rounded MT Bold', 'Noto Sans JP', sans-serif" font-weight="900" font-size="68" letter-spacing="-2.5">saltter</text>
+        </svg>
+      </div>
+
+      <p class="font-sans text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-md mb-8">
+        アカウントなしでも閲覧OK！URLを貼るだけで画像やYouTube動画を共有できるオープンSNS
+      </p>
+
+      <div class="w-full max-w-2xl space-y-6">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <div id="title-logged-in-pill" class="hidden inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div id="title-user-avatar" class="w-8 h-8 rounded-full bg-salt-500 text-white flex items-center justify-center font-bold text-sm overflow-hidden"></div>
+            <div class="text-left">
+              <div id="title-user-name" class="text-sm font-bold leading-tight">ユーザー</div>
+              <div id="title-user-handle" class="text-xs text-slate-500 dark:text-slate-400">@user</div>
+            </div>
+            <button onclick="openSettingsModal()" class="ml-1 text-xs text-slate-400 hover:text-salt-500 cursor-pointer" title="設定">
+              <i class="fa-solid fa-gear"></i>
+            </button>
+          </div>
+
+          <div id="title-guest-pill" class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+              <i class="fa-regular fa-eye mr-1"></i>ゲスト閲覧モード（投稿・いいねにはログインが必要）
+            </span>
+            <button onclick="openAuthModal()" class="px-3.5 py-1 rounded-full bg-salt-500 hover:bg-salt-600 text-white text-xs font-bold transition cursor-pointer">
+              ログイン / 新規登録
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <button onclick="enterApp('home')" class="group relative flex flex-col items-center p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-salt-500 dark:hover:border-salt-500 shadow-sm hover:shadow-lg transition-all text-center cursor-pointer">
+            <div class="w-14 h-14 rounded-2xl bg-sky-50 dark:bg-sky-950/60 text-salt-500 group-hover:bg-salt-500 group-hover:text-white flex items-center justify-center text-2xl mb-3 transition-colors">
+              <i class="fa-solid fa-house"></i>
+            </div>
+            <span class="font-sans text-lg font-bold text-slate-900 dark:text-white mb-1">ホーム</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">ログインなしでも投稿・動画を閲覧</span>
+          </button>
+
+          <button onclick="enterApp('mypage')" class="group relative flex flex-col items-center p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-salt-500 dark:hover:border-salt-500 shadow-sm hover:shadow-lg transition-all text-center cursor-pointer">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-500 group-hover:bg-emerald-500 group-hover:text-white flex items-center justify-center text-2xl mb-3 transition-colors">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <span class="font-sans text-lg font-bold text-slate-900 dark:text-white mb-1">マイページ</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">アイコン・パネル画像編集・自分の投稿</span>
+          </button>
+
+          <button onclick="enterApp('notifications')" class="group relative flex flex-col items-center p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-salt-500 dark:hover:border-salt-500 shadow-sm hover:shadow-lg transition-all text-center cursor-pointer">
+            <span id="title-notif-badge" class="hidden absolute top-4 right-4 min-w-[24px] h-6 px-1.5 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow">0</span>
+            <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-500 group-hover:bg-rose-500 group-hover:text-white flex items-center justify-center text-2xl mb-3 transition-colors">
+              <i class="fa-solid fa-bell"></i>
+            </div>
+            <span class="font-sans text-lg font-bold text-slate-900 dark:text-white mb-1">通知</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">高評価・リポスト・返信を確認</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="max-w-4xl w-full mx-auto text-center text-xs text-slate-400 space-x-3">
+      <span>saltter v0.2.0</span>
+      <span>&middot;</span>
+      <button onclick="openRulesModal()" class="hover:underline cursor-pointer">利用規約と安全ルール</button>
+    </footer>
+  </section>
+
+  <!-- ==================== SNS メイン画面 ==================== -->
+  <div id="app-screen" class="hidden min-h-screen flex flex-col md:flex-row max-w-7xl mx-auto">
+
+    <!-- 左サイドバー -->
+    <aside class="hidden md:flex flex-col justify-between w-64 lg:w-72 sticky top-0 h-screen p-4 border-r border-slate-200 dark:border-slate-800 shrink-0">
+      <div class="space-y-2">
+        <button onclick="backToTitle()" class="flex items-center gap-2 px-3 py-2 rounded-2xl hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition w-full text-left cursor-pointer group text-slate-950 dark:text-white">
+          <svg class="w-36 h-auto" viewBox="0 0 420 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(56, 46) rotate(-42)">
+              <rect x="-21" y="-26" width="42" height="44" rx="10" stroke="currentColor" stroke-width="6.5" fill="none" />
+              <path d="M -14 11 L 14 11 L 14 -6 Z" fill="currentColor" />
+              <rect x="-22" y="17" width="44" height="15" rx="7.5" fill="currentColor" />
+              <circle cx="-10" cy="24.5" r="2.2" class="fill-slate-50 dark:fill-slate-950" />
+              <circle cx="0" cy="24.5" r="2.2" class="fill-slate-50 dark:fill-slate-950" />
+              <circle cx="10" cy="24.5" r="2.2" class="fill-slate-50 dark:fill-slate-950" />
+            </g>
+            <circle cx="33" cy="83" r="3.4" fill="currentColor" />
+            <circle cx="44" cy="90" r="2.8" fill="currentColor" />
+            <circle cx="31" cy="96" r="2.5" fill="currentColor" />
+            <path d="M 16 116 Q 13 116 15 113 L 35 101 Q 38 99 41 101 L 61 113 Q 63 116 60 116 Z" fill="currentColor" />
+            <text x="116" y="95" fill="currentColor" font-family="'M PLUS Rounded 1c', 'Arial Rounded MT Bold', 'Noto Sans JP', sans-serif" font-weight="900" font-size="68" letter-spacing="-2.5">saltter</text>
+          </svg>
+        </button>
+
+        <nav class="pt-2 space-y-1">
+          <button onclick="switchTab('home')" id="nav-home" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-base font-bold transition cursor-pointer">
+            <i class="fa-solid fa-house w-6 text-center text-lg"></i>
+            <span>ホーム</span>
+          </button>
+
+          <button onclick="switchTab('notifications')" id="nav-notifications" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-2xl text-base font-bold transition cursor-pointer">
+            <div class="flex items-center gap-4">
+              <i class="fa-solid fa-bell w-6 text-center text-lg"></i>
+              <span>通知</span>
+            </div>
+            <span id="nav-notif-badge" class="hidden min-w-[22px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <button onclick="switchTab('mypage')" id="nav-mypage" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-base font-bold transition cursor-pointer">
+            <i class="fa-solid fa-user w-6 text-center text-lg"></i>
+            <span>マイページ</span>
+          </button>
+
+          <button onclick="openSettingsModal()" class="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition cursor-pointer">
+            <i class="fa-solid fa-gear w-6 text-center text-lg"></i>
+            <span>設定・メニュー</span>
+          </button>
+
+          <button onclick="backToTitle()" class="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-base font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/60 transition cursor-pointer">
+            <i class="fa-solid fa-table-cells-large w-6 text-center text-lg"></i>
+            <span>タイトル画面</span>
+          </button>
+        </nav>
+
+        <div class="pt-3">
+          <button onclick="focusComposer()" class="w-full py-3.5 rounded-full bg-salt-500 hover:bg-salt-600 text-white font-bold text-base shadow-md shadow-salt-500/25 transition cursor-pointer flex items-center justify-center gap-2">
+            <i class="fa-solid fa-feather-pointed"></i>
+            <span>投稿する</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div id="sidebar-user-box" class="hidden flex items-center justify-between px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+          <div onclick="switchTab('mypage')" class="flex items-center gap-2.5 cursor-pointer overflow-hidden">
+            <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-salt-500 text-white flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden"></div>
+            <div class="truncate">
+              <div id="sidebar-name" class="text-sm font-bold truncate">ユーザー</div>
+              <div id="sidebar-handle" class="text-xs text-slate-500 truncate">@user</div>
+            </div>
+          </div>
+          <button onclick="openSettingsModal()" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition shrink-0 cursor-pointer" title="設定メニュー">
+            <i class="fa-solid fa-ellipsis text-slate-600 dark:text-slate-300"></i>
+          </button>
+        </div>
+
+        <div id="sidebar-guest-box" class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <p class="text-xs font-bold text-slate-600 dark:text-slate-300">ゲスト閲覧中</p>
+          <p class="text-[11px] text-slate-500">投稿・いいね・返信をするにはログインしてください。</p>
+          <button onclick="openAuthModal()" class="w-full py-2 rounded-xl bg-salt-500 hover:bg-salt-600 text-white font-bold text-xs transition cursor-pointer">
+            ログイン / 新規登録
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中央メインカラム -->
+    <main class="flex-1 min-w-0 border-r border-slate-200 dark:border-slate-800 pb-20 md:pb-8">
+      <header class="md:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-2.5 flex items-center justify-between">
+        <button onclick="backToTitle()" class="flex items-center cursor-pointer text-slate-950 dark:text-white">
+          <svg class="w-28 h-auto" viewBox="0 0 420 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(56, 46) rotate(-42)">
+              <rect x="-21" y="-26" width="42" height="44" rx="10" stroke="currentColor" stroke-width="6.5" fill="none" />
+              <path d="M -14 11 L 14 11 L 14 -6 Z" fill="currentColor" />
+              <rect x="-22" y="17" width="44" height="15" rx="7.5" fill="currentColor" />
+              <circle cx="-10" cy="24.5" r="2.2" class="fill-white dark:fill-slate-950" />
+              <circle cx="0" cy="24.5" r="2.2" class="fill-white dark:fill-slate-950" />
+              <circle cx="10" cy="24.5" r="2.2" class="fill-white dark:fill-slate-950" />
+            </g>
+            <circle cx="33" cy="83" r="3.4" fill="currentColor" />
+            <circle cx="44" cy="90" r="2.8" fill="currentColor" />
+            <circle cx="31" cy="96" r="2.5" fill="currentColor" />
+            <path d="M 16 116 Q 13 116 15 113 L 35 101 Q 38 99 41 101 L 61 113 Q 63 116 60 116 Z" fill="currentColor" />
+            <text x="116" y="95" fill="currentColor" font-family="'M PLUS Rounded 1c', 'Arial Rounded MT Bold', 'Noto Sans JP', sans-serif" font-weight="900" font-size="68" letter-spacing="-2.5">saltter</text>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="mobile-login-btn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-full bg-salt-500 text-white text-xs font-bold cursor-pointer">
+            ログイン
+          </button>
+          <button onclick="openSettingsModal()" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer" title="メニュー・設定">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== ビュー1: ホーム ==================== -->
+      <div id="view-home" class="view-section">
+        <div class="sticky top-[53px] md:top-0 z-20 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+          <div class="flex">
+            <button onclick="setFeedFilter('all')" id="filter-all" class="flex-1 py-3.5 text-sm font-bold text-center border-b-2 border-salt-500 text-salt-600 dark:text-salt-400 hover:bg-slate-100/60 dark:hover:bg-slate-900/60 transition cursor-pointer">
+              すべて（タイムライン）
+            </button>
+            <button onclick="setFeedFilter('video')" id="filter-video" class="flex-1 py-3.5 text-sm font-bold text-center border-b-2 border-transparent text-slate-500 hover:bg-slate-100/60 dark:hover:bg-slate-900/60 transition cursor-pointer flex items-center justify-center gap-1.5">
+              <i class="fa-brands fa-youtube text-rose-500"></i>
+              <span>動画（YouTube）</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="guest-feed-banner" class="p-3.5 bg-sky-50/90 dark:bg-sky-950/40 border-b border-sky-200/80 dark:border-sky-900/60 flex items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+            <span class="font-bold text-salt-600 dark:text-salt-400">閲覧モード中：</span>投稿・コメント・高評価するにはログインしてください。
+          </div>
+          <button onclick="openAuthModal()" class="px-3.5 py-1.5 rounded-full bg-salt-500 hover:bg-salt-600 text-white text-xs font-bold shrink-0 transition cursor-pointer">
+            ログイン / 登録
+          </button>
+        </div>
+
+        <!-- 新規投稿コンポーザー -->
+        <div id="composer-box" class="hidden p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+          <div class="flex gap-3">
+            <div id="composer-avatar" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-salt-500 text-white flex items-center justify-center font-bold shrink-0 overflow-hidden"></div>
+            <div class="flex-1 min-w-0">
+              <textarea id="post-text-input" rows="2" maxlength="500" placeholder="いまどうしてる？（本名・住所などの個人情報は書かないでね）"
+                class="w-full bg-transparent resize-none border-0 focus:ring-0 focus:outline-none text-base placeholder-slate-400 dark:placeholder-slate-500"></textarea>
+
+              <div class="mb-2.5">
+                <div class="relative flex items-center">
+                  <i class="fa-solid fa-link absolute left-3 text-slate-400 text-xs"></i>
+                  <input type="url" id="post-media-url" maxlength="300"
+                    placeholder="画像URL (.jpg .png .gif .webp) または YouTube URL (https://...)"
+                    oninput="previewUrlAttachment()"
+                    class="w-full pl-8 pr-8 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-salt-500" />
+                  <button type="button" id="clear-url-btn" onclick="clearMediaUrl()" class="hidden absolute right-2.5 text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                  </button>
+                </div>
+                <p id="url-detect-hint" class="mt-1 text-[11px] text-slate-400">
+                  ※ https:// で始まるURLのみ有効です（YouTubeや画像は自動で埋め込み表示されます）
+                </p>
+              </div>
+
+              <div id="composer-media-preview" class="hidden mb-3 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900"></div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                  <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-900">
+                    <i class="fa-brands fa-youtube text-rose-500"></i> YouTube対応
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-900">
+                    <i class="fa-regular fa-image text-salt-500"></i> 画像URL対応
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <span id="char-counter" class="text-xs text-slate-400">0/500</span>
+                  <button type="button" id="submit-post-btn" onclick="submitPost()" class="px-5 py-2 rounded-full bg-salt-500 hover:bg-salt-600 disabled:opacity-50 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                    投稿する
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="timeline-feed" class="divide-y divide-slate-200 dark:divide-slate-800">
+          <div class="p-12 text-center text-slate-400 text-sm">
+            <i class="fa-solid fa-spinner fa-spin mr-2"></i>タイムラインを読み込み中...
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== ビュー2: マイページ ==================== -->
+      <div id="view-mypage" class="view-section hidden">
+        <div class="sticky top-[53px] md:top-0 z-20 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between">
+          <h2 class="text-lg font-bold">マイページ</h2>
+          <button onclick="openSettingsModal()" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer" title="設定">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+        </div>
+
+        <!-- 上部パネル（ヘッダーバナー）＆アイコン -->
+        <div class="relative">
+          <div id="mypage-banner-display" class="relative h-36 sm:h-48 bg-gradient-to-r from-salt-400 via-sky-500 to-indigo-500 overflow-hidden">
+            <img id="mypage-banner-img" src="" alt="上部パネル画像" referrerpolicy="no-referrer" class="hidden w-full h-full object-cover" />
+            <button type="button" onclick="openProfileEditWithFocus('banner')" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-slate-900/65 hover:bg-slate-900/85 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-camera"></i>
+              <span>パネル画像を変更</span>
+            </button>
+          </div>
+
+          <div class="px-4 pb-4">
+            <div class="flex justify-between items-end -mt-12 sm:-mt-14 mb-3 relative z-10">
+              <div class="relative group cursor-pointer" onclick="openProfileEditWithFocus('avatar')" title="アイコン画像を変更">
+                <div id="mypage-avatar-display" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white dark:border-slate-950 bg-salt-500 text-white flex items-center justify-center text-3xl font-bold shadow-md overflow-hidden"></div>
+                <div class="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-sm transition">
+                  <i class="fa-solid fa-camera"></i>
+                </div>
+              </div>
+
+              <button onclick="toggleProfileEditForm()" class="px-4 py-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-sm transition cursor-pointer">
+                プロフィールを編集
+              </button>
+            </div>
+
+            <h3 id="mypage-name-display" class="text-xl font-bold"></h3>
+            <p id="mypage-handle-display" class="text-sm text-slate-500 dark:text-slate-400 mb-2"></p>
+            <p id="mypage-bio-display" class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap mb-3"></p>
+
+            <div class="flex gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              <span><strong id="mypage-post-count" class="text-slate-900 dark:text-white">0</strong> 件の投稿</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- プロフィール編集フォーム（アイコン画像・上部パネル画像対応） -->
+        <div id="profile-edit-panel" class="hidden mx-4 mb-6 p-5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
+          <h4 class="font-bold text-base flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-salt-500"></i>
+            プロフィール・画像設定
+          </h4>
+
+          <form id="profile-edit-form" class="space-y-4">
+            <!-- 1. アイコン画像設定 -->
+            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-user text-salt-500"></i>
+                  アイコン画像
+                </label>
+                <button type="button" onclick="clearCustomAvatar()" class="text-[11px] text-rose-500 hover:underline cursor-pointer">
+                  画像を削除してカラーに戻す
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3 py-1.5 rounded-lg bg-salt-50 dark:bg-salt-950 text-salt-600 dark:text-salt-400 border border-salt-200 dark:border-salt-800 text-xs font-bold cursor-pointer hover:bg-salt-100 transition">
+                  <i class="fa-solid fa-folder-open mr-1"></i>画像ファイルを選択
+                  <input type="file" accept="image/*" class="hidden" onchange="handleProfileImageFile(event, 'avatar')" />
+                </label>
+                <div class="flex items-center gap-1.5 ml-auto">
+                  <button type="button" onclick="setAvatarColor('#0ea5e9')" class="w-6 h-6 rounded-full bg-sky-500 cursor-pointer" title="スカイ"></button>
+                  <button type="button" onclick="setAvatarColor('#10b981')" class="w-6 h-6 rounded-full bg-emerald-500 cursor-pointer" title="エメラルド"></button>
+                  <button type="button" onclick="setAvatarColor('#f43f5e')" class="w-6 h-6 rounded-full bg-rose-500 cursor-pointer" title="ローズ"></button>
+                  <button type="button" onclick="setAvatarColor('#8b5cf6')" class="w-6 h-6 rounded-full bg-violet-500 cursor-pointer" title="バイオレット"></button>
+                  <button type="button" onclick="setAvatarColor('#f59e0b')" class="w-6 h-6 rounded-full bg-amber-500 cursor-pointer" title="アンバー"></button>
+                </div>
+              </div>
+
+              <div>
+                <input type="url" id="edit-avatar-url" maxlength="300" placeholder="または アイコン画像のURLを貼り付け (https://...)"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-salt-500" />
+              </div>
+            </div>
+
+            <!-- 2. 上部パネル（ヘッダーバナー）画像設定 -->
+            <div class="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                  <i class="fa-solid fa-panorama text-indigo-500"></i>
+                  上部パネル（ヘッダーバナー）画像
+                </label>
+                <button type="button" onclick="clearCustomBanner()" class="text-[11px] text-rose-500 hover:underline cursor-pointer">
+                  パネル画像をリセット
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 text-xs font-bold cursor-pointer hover:bg-indigo-100 transition">
+                  <i class="fa-solid fa-folder-open mr-1"></i>パネル画像を選択
+                  <input type="file" accept="image/*" class="hidden" onchange="handleProfileImageFile(event, 'banner')" />
+                </label>
+                <span class="text-[11px] text-slate-400">横長の画像がおすすめです</span>
+              </div>
+
+              <div>
+                <input type="url" id="edit-banner-url" maxlength="300" placeholder="または 上部パネル画像のURLを貼り付け (https://...)"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-salt-500" />
+              </div>
+            </div>
+
+            <!-- 3. 名前・ID・自己紹介 -->
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">アカウント名（1〜30文字）</label>
+              <input type="text" id="edit-name" required maxlength="30"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-salt-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">アカウントID（英数字・アンダーバー）</label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-2 text-slate-400 text-sm">@</span>
+                <input type="text" id="edit-handle" required maxlength="20" pattern="[a-zA-Z0-9_]+"
+                  class="w-full pl-8 pr-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-salt-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">自己紹介欄（160文字まで）</label>
+              <textarea id="edit-bio" rows="3" maxlength="160" placeholder="自己紹介を入力..."
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-salt-500"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="toggleProfileEditForm()" class="px-4 py-2 rounded-full text-xs font-bold text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer">キャンセル</button>
+              <button type="submit" id="save-profile-btn" class="px-5 py-2 rounded-full bg-salt-500 hover:bg-salt-600 text-white font-bold text-sm transition cursor-pointer">
+                変更を保存する
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 自分の投稿一覧 -->
+        <div class="border-t border-slate-200 dark:border-slate-800">
+          <div class="px-4 py-3 font-bold text-sm text-slate-600 dark:text-slate-300 bg-slate-50/70 dark:bg-slate-900/40">
+            自分の投稿・リポスト履歴
+          </div>
+          <div id="mypage-posts-list" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
+        </div>
+      </div>
+
+      <!-- ==================== ビュー3: 通知 ==================== -->
+      <div id="view-notifications" class="view-section hidden">
+        <div class="sticky top-[53px] md:top-0 z-20 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3.5 flex items-center justify-between">
+          <h2 class="text-lg font-bold">通知</h2>
+          <button onclick="markAllNotificationsRead()" class="text-xs font-bold text-salt-500 hover:underline cursor-pointer">
+            すべて既読にする
+          </button>
+        </div>
+        <div id="notifications-list" class="divide-y divide-slate-200 dark:divide-slate-800"></div>
+      </div>
+    </main>
+
+    <!-- 右サイドバー -->
+    <aside class="hidden lg:block w-80 xl:w-96 p-4 space-y-4 shrink-0">
+      <div class="sticky top-4 space-y-4">
+        <div class="rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+          <h3 class="font-bold text-sm flex items-center gap-2">
+            <i class="fa-solid fa-photo-film text-salt-500"></i>
+            URLを貼るだけで画像・動画表示
+          </h3>
+          <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 leading-relaxed">
+            <li><strong class="text-rose-500">YouTube URL</strong> → プライバシー強化プレーヤーで再生</li>
+            <li><strong class="text-salt-500">画像URL</strong> (.jpg .png .gif .webp) → 自動で画像表示</li>
+            <li><strong class="text-slate-700 dark:text-slate-300">その他のURL</strong> → 安全なテキストリンク表示</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+          <h3 class="font-bold text-sm flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+            みんなが安心して使うための約束
+          </h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            本名・住所・学校名などの個人情報は絶対に投稿しないでください。不適切な投稿を見つけた場合は、投稿右上の「通報」から運営へ知らせることができます。
+          </p>
+          <button onclick="openRulesModal()" class="text-xs font-bold text-salt-500 hover:underline cursor-pointer">
+            利用規約とルールの全文を見る →
+          </button>
+        </div>
+
+        <div class="text-center text-[11px] text-slate-400">
+          saltter v0.2.0
+        </div>
+      </div>
+    </aside>
+
+    <!-- モバイル用下部ナビゲーションバー -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 flex justify-around items-center py-2">
+      <button onclick="switchTab('home')" id="mob-nav-home" class="flex flex-col items-center p-2 text-salt-500 cursor-pointer">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="text-[10px] font-bold mt-0.5">ホーム</span>
+      </button>
+      <button onclick="switchTab('notifications')" id="mob-nav-notifications" class="relative flex flex-col items-center p-2 text-slate-500 cursor-pointer">
+        <i class="fa-solid fa-bell text-lg"></i>
+        <span id="mob-notif-badge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        <span class="text-[10px] font-bold mt-0.5">通知</span>
+      </button>
+      <button onclick="switchTab('mypage')" id="mob-nav-mypage" class="flex flex-col items-center p-2 text-slate-500 cursor-pointer">
+        <i class="fa-solid fa-user text-lg"></i>
+        <span class="text-[10px] font-bold mt-0.5">マイページ</span>
+      </button>
+      <button onclick="openSettingsModal()" class="flex flex-col items-center p-2 text-slate-500 cursor-pointer">
+        <i class="fa-solid fa-gear text-lg"></i>
+        <span class="text-[10px] font-bold mt-0.5">設定</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== モーダル1: ログイン / 新規登録 ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5 relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div id="auth-step-select" class="space-y-4">
+        <div class="text-center space-y-1">
+          <h3 class="text-xl font-bold">saltter にログイン / 新規登録</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            初回登録もログインも、以下のどちらかの方法で進められます
+          </p>
+        </div>
+
+        <button type="button" id="google-signin-btn" onclick="handleGoogleSignIn()" class="w-full py-3 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 font-bold text-sm flex items-center justify-center gap-3 shadow-xs transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Googleアカウントで続行</span>
+        </button>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+          <span class="flex-shrink mx-3 text-xs text-slate-400">または メールアドレスとパスワード</span>
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
+
+        <!-- ログイン / 新規登録 切替タブ -->
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">
+          <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-white dark:bg-slate-900 text-salt-600 dark:text-salt-400 shadow-xs transition cursor-pointer">
+            ログイン
+          </button>
+          <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer">
+            新規登録（はじめて）
+          </button>
+        </div>
+
+        <form id="email-password-form" onsubmit="handleEmailPasswordAuth(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">メールアドレス</label>
+            <input type="email" id="auth-email-input" required placeholder="example@email.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-salt-500" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">パスワード（6文字以上）</label>
+              <button type="button" id="forgot-password-btn" onclick="handlePasswordReset()" class="text-[11px] text-salt-500 hover:underline cursor-pointer">
+                パスワードを忘れた場合
+              </button>
+            </div>
+            <input type="password" id="auth-password-input" required minlength="6" placeholder="6文字以上のパスワード"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-salt-500" />
+          </div>
+          <p id="auth-mode-hint" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            ※ すでに登録済みのメールアドレスとパスワードを入力してログインします。
+          </p>
+          <button type="submit" id="email-auth-submit-btn" class="w-full py-3 rounded-xl bg-salt-500 hover:bg-salt-600 text-white font-bold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>メールアドレスでログイン</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル2: 初回登録後のプロフィール初期設定 ==================== -->
+  <div id="profile-setup-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="space-y-1">
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-salt-100 dark:bg-salt-950 text-salt-600 dark:text-salt-400 text-[11px] font-bold">初回プロフィール登録</span>
+        <h3 class="text-xl font-bold">プロフィールを設定しよう</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          認証が完了しました！SNSで使うアカウント名・ID・自己紹介を入力してください（アイコンや上部パネル画像は後からマイページで設定できます）。
+        </p>
+      </div>
+
+      <form id="initial-profile-form" onsubmit="submitInitialProfile(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">アカウント名（表示名）<span class="text-rose-500">*</span></label>
+          <input type="text" id="init-name" required maxlength="30" placeholder="例: ソルト太郎"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-salt-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">アカウントID（半角英数字と _ ）<span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">@</span>
+            <input type="text" id="init-handle" required maxlength="20" pattern="[a-zA-Z0-9_]+" placeholder="salt_taro"
+              class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-salt-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">自己紹介欄</label>
+          <textarea id="init-bio" rows="3" maxlength="160" placeholder="好きなものや趣味などを書こう！（個人情報は書かないでね）"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-salt-500"></textarea>
+        </div>
+
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input type="checkbox" id="init-agree-rules" required class="mt-0.5 rounded text-salt-500 focus:ring-salt-500" />
+          <span>
+            <button type="button" onclick="openRulesModal()" class="text-salt-500 font-bold underline">利用規約とルール</button>に同意し、悪口・スパム・個人情報（本名・住所・学校名など）を投稿しないことを約束します。
+          </span>
+        </label>
+
+        <button type="submit" id="init-profile-submit-btn" class="w-full py-3 rounded-xl bg-salt-500 hover:bg-salt-600 text-white font-bold text-sm shadow-md transition cursor-pointer">
+          登録を完了して saltter をはじめる
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル3: 投稿詳細＆返信モーダル ==================== -->
+  <div id="post-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base">投稿と返信</h3>
+        <button onclick="closePostDetailModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modal-post-body" class="flex-1 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800"></div>
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex gap-2">
+        <input type="text" id="modal-comment-input" maxlength="280" placeholder="返信コメントを入力..."
+          onkeydown="if(event.key==='Enter') submitModalComment()"
+          class="flex-1 px-3.5 py-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-salt-500" />
+        <button onclick="submitModalComment()" id="modal-comment-submit-btn" class="px-4 py-2 rounded-full bg-salt-500 hover:bg-salt-600 text-white font-bold text-sm transition cursor-pointer shrink-0">
+          返信
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル4: 通報モーダル ==================== -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2 text-rose-500">
+          <i class="fa-solid fa-flag"></i> 投稿を通報する
+        </h3>
+        <button onclick="closeReportModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        悪口・個人情報・危険なURL・スパムなどの問題がある投稿を管理者に報告します。
+      </p>
+      <form onsubmit="submitReport(event)" class="space-y-3">
+        <textarea id="report-reason-input" required rows="3" maxlength="200" placeholder="通報の理由を入力してください（200文字以内）"
+          class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeReportModal()" class="px-4 py-2 rounded-full text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">キャンセル</button>
+          <button type="submit" class="px-4 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs cursor-pointer">通報を送信する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル5: メニュー＆設定モーダル ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-gear text-salt-500"></i> メニュー・設定 <span class="text-xs font-normal text-slate-400">v0.2.0</span>
+        </h3>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <button onclick="toggleDarkMode()" class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-circle-half-stroke text-salt-500 w-5 text-center"></i>
+            <span class="text-sm font-bold">ダークモード / ライトモード切替</span>
+          </div>
+          <span class="text-xs text-slate-400">切替</span>
+        </button>
+
+        <button onclick="closeSettingsModal(); openRulesModal();" class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-shield-halved text-emerald-500 w-5 text-center"></i>
+            <span class="text-sm font-bold">利用規約と安全ルール</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+        </button>
+
+        <button onclick="closeSettingsModal(); backToTitle();" class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-table-cells-large text-slate-500 w-5 text-center"></i>
+            <span class="text-sm font-bold">タイトル画面へ戻る</span>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+        </button>
+
+        <div id="settings-auth-action-area" class="pt-2 border-t border-slate-200 dark:border-slate-800"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル6: 利用規約とルールモーダル ==================== -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-salt-500"></i> saltter 利用規約と安全ルール
+        </h3>
+        <button onclick="closeRulesModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 space-y-1">
+          <h4 class="font-bold text-rose-600 dark:text-rose-400">1. 個人情報は絶対に載せないでください</h4>
+          <p>本名、住所、電話番号、学校名、メールアドレス、顔写真などの個人情報は書き込まないでください。</p>
+        </div>
+        <div class="space-y-1">
+          <h4 class="font-bold text-slate-900 dark:text-white">2. 禁止事項</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>他人への悪口、いじめ、差別的な発言</li>
+            <li>違法なコンテンツや危険なサイトへの誘導URL</li>
+            <li>同じ内容の連続投稿（スパム行為）</li>
+          </ul>
+        </div>
+        <div class="space-y-1">
+          <h4 class="font-bold text-slate-900 dark:text-white">3. 画像・動画の投稿ルール</h4>
+          <p>「https://」で始まる安全なURLのみ投稿できます。不適切な画像や動画は通報機能により確認され、管理者によって削除されます。</p>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 text-right">
+        <button onclick="closeRulesModal()" class="px-5 py-2 rounded-full bg-salt-500 text-white font-bold text-xs cursor-pointer">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== カスタム確認ダイアログ (confirm() 代替) ==================== -->
+  <div id="custom-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <p id="custom-confirm-message" class="text-sm font-bold text-slate-800 dark:text-slate-200"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="custom-confirm-cancel" class="px-4 py-2 rounded-full text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">キャンセル</button>
+        <button type="button" id="custom-confirm-ok" class="px-4 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs cursor-pointer">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript (Firebase v13.5.0 ES Modules) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      GoogleAuthProvider,
+      signInWithPopup,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      serverTimestamp,
+      arrayUnion,
+      arrayRemove,
+      writeBatch,
+      increment
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    // Firebase プロジェクト設定
+    const firebaseConfig = {
+      apiKey: "AIzaSyA1QO4_He22J-MrSn1-dqxb1B29JA62vzU",
+      authDomain: "saltter-105b6.firebaseapp.com",
+      projectId: "saltter-105b6",
+      storageBucket: "saltter-105b6.firebasestorage.app",
+      messagingSenderId: "931077164012",
+      appId: "1:931077164012:web:aa588fd7b2857138dd8ec9",
+      measurementId: "G-LZPQNQPLR6"
+    };
+
+    // 管理者UID（必要に応じて自分のUIDに書き換えてください）
+    const ADMIN_UID = 'REPLACE_WITH_ADMIN_UID';
+
+    const LOCAL_KEYS = {
+      THEME: 'saltter_v2_theme'
+    };
+
+    // Firebase 初期化
+    const isFirebaseConfigured = Boolean(
+      firebaseConfig &&
+      firebaseConfig.apiKey &&
+      firebaseConfig.apiKey !== '...' &&
+      firebaseConfig.projectId
+    );
+
+    let app = null;
+    let analytics = null;
+    let auth = null;
+    let db = null;
+
+    if (isFirebaseConfigured) {
+      app = initializeApp(firebaseConfig);
+      try {
+        analytics = getAnalytics(app);
+      } catch (e) {
+        console.warn('Analytics初期化スキップ:', e);
+      }
+      auth = getAuth(app);
+      db = getFirestore(app);
+    }
+
+    // アプリケーション状態
+    let currentUser = null;
+    let posts = [];
+    let notifications = [];
+    let modalComments = [];
+    let currentTab = 'home';
+    let feedFilter = 'all';
+    let activeModalPostId = null;
+    let activeReportPostId = null;
+    let lastPostTimestamp = 0;
+    let authMode = 'login';
+
+    let unsubscribePosts = null;
+    let unsubscribeNotifs = null;
+    let unsubscribeComments = null;
+
+    let pendingAvatarDataUrl = null;
+    let pendingBannerDataUrl = null;
+
+    // タイムスタンプ変換ヘルパー
+    function toMillis(ts) {
+      if (!ts) return Date.now();
+      if (typeof ts.toMillis === 'function') return ts.toMillis();
+      if (typeof ts === 'number') return ts;
+      return Date.now();
+    }
+
+    // カスタム確認モーダル（confirm() の代わり）
+    function showConfirmDialog(message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('custom-confirm-modal');
+        document.getElementById('custom-confirm-message').textContent = message;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          resolve(result);
+        };
+        document.getElementById('custom-confirm-ok').onclick = () => cleanup(true);
+        document.getElementById('custom-confirm-cancel').onclick = () => cleanup(false);
+      });
+    }
+
+    // URL自動判定
+    function classifyMediaUrl(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return { type: 'none', url: '' };
+      if (!url.startsWith('https://')) return { type: 'invalid', url };
+
+      const ytPatterns = [
+        /^https:\/\/(?:www\.|m\.)?youtube\.com\/watch\?(?:.*&)?v=([a-zA-Z0-9_-]{11})(?:&.*)?$/,
+        /^https:\/\/youtu\.be\/([a-zA-Z0-9_-]{11})(?:\?.*)?$/,
+        /^https:\/\/(?:www\.|m\.)?youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})(?:\?.*)?$/
+      ];
+      for (const pattern of ytPatterns) {
+        const match = url.match(pattern);
+        if (match && match[1]) return { type: 'youtube', youtubeId: match[1], url };
+      }
+
+      if (/^https:\/\/.+\.(jpg|jpeg|png|gif|webp)(?:\?.*)?$/i.test(url)) {
+        return { type: 'image', url };
+      }
+
+      return { type: 'link', url };
+    }
+
+    function buildSafeMediaElement(mediaUrl) {
+      const info = classifyMediaUrl(mediaUrl);
+      if (info.type === 'none' || info.type === 'invalid') return null;
+
+      if (info.type === 'youtube') {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'mt-3 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-black aspect-video';
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'w-full h-full';
+        iframe.src = `https://www.youtube-nocookie.com/embed/${info.youtubeId}`;
+        iframe.title = 'YouTube video player';
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+        iframe.setAttribute('allowfullscreen', '');
+        wrapper.appendChild(iframe);
+        return wrapper;
+      }
+
+      if (info.type === 'image') {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'mt-3 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900';
+
+        const img = document.createElement('img');
+        img.src = info.url;
+        img.alt = '投稿画像';
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.className = 'w-full max-h-96 object-contain mx-auto';
+
+        img.onerror = () => {
+          wrapper.innerHTML = '';
+          wrapper.className = 'mt-2';
+          wrapper.appendChild(createSafeLinkAnchor(info.url));
+        };
+
+        wrapper.appendChild(img);
+        return wrapper;
+      }
+
+      const linkBox = document.createElement('div');
+      linkBox.className = 'mt-2';
+      linkBox.appendChild(createSafeLinkAnchor(info.url));
+      return linkBox;
+    }
+
+    function createSafeLinkAnchor(url) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.className = 'inline-flex items-center gap-1.5 text-xs sm:text-sm text-salt-600 dark:text-salt-400 hover:underline break-all bg-slate-100 dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800';
+
+      const icon = document.createElement('i');
+      icon.className = 'fa-solid fa-arrow-up-right-from-square text-xs shrink-0';
+      const span = document.createElement('span');
+      span.textContent = url;
+
+      a.appendChild(icon);
+      a.appendChild(span);
+      return a;
+    }
+
+    // 初期化処理
+    function initApp() {
+      initTheme();
+      setupEventListeners();
+
+      if (!isFirebaseConfigured) {
+        const dot = document.getElementById('firebase-status-dot');
+        const txt = document.getElementById('firebase-status-text');
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        if (txt) txt.textContent = 'Firebase未設定 (v0.2.0)';
+        document.getElementById('timeline-feed').innerHTML =
+          '<div class="p-12 text-center text-slate-400 text-sm">firebaseConfig にプロジェクト設定を入力するとタイムラインが表示されます。</div>';
+        updateAllUI();
+        return;
+      }
+
+      // Firestore タイムラインリアルタイム購読（ゲストでも閲覧可能）
+      subscribePostsFeed();
+
+      // Firebase Authentication 状態監視
+      onAuthStateChanged(auth, async (firebaseUser) => {
+        if (!firebaseUser) {
+          currentUser = null;
+          notifications = [];
+          if (unsubscribeNotifs) {
+            unsubscribeNotifs();
+            unsubscribeNotifs = null;
+          }
+          updateAllUI();
+          return;
+        }
+
+        try {
+          const userRef = doc(db, 'users', firebaseUser.uid);
+          const userSnap = await getDoc(userRef);
+
+          if (userSnap.exists() && userSnap.data().profileCompleted) {
+            currentUser = {
+              uid: firebaseUser.uid,
+              email: firebaseUser.email || '',
+              ...userSnap.data()
+            };
+            document.getElementById('profile-setup-modal').classList.add('hidden');
+            subscribeUserNotifications(firebaseUser.uid);
+            updateAllUI();
+          } else {
+            currentUser = {
+              uid: firebaseUser.uid,
+              email: firebaseUser.email || '',
+              name: firebaseUser.displayName || '',
+              handle: '',
+              bio: '',
+              avatarColor: '#0ea5e9',
+              avatarUrl: firebaseUser.photoURL || '',
+              bannerUrl: '',
+              profileCompleted: false
+            };
+            if (currentUser.name) {
+              document.getElementById('init-name').value = currentUser.name.slice(0, 30);
+            }
+            document.getElementById('profile-setup-modal').classList.remove('hidden');
+            updateAllUI();
+          }
+        } catch (err) {
+          console.error('ユーザープロフィール取得エラー:', err);
+          showToast('プロフィールの読み込みに失敗しました: ' + err.message, 'error');
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(LOCAL_KEYS.THEME);
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(LOCAL_KEYS.THEME, isDark ? 'dark' : 'light');
+    }
+
+    // Firestore タイムライン購読
+    function subscribePostsFeed() {
+      if (!db) return;
+      if (unsubscribePosts) unsubscribePosts();
+
+      const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(60));
+      unsubscribePosts = onSnapshot(q, (snapshot) => {
+        posts = snapshot.docs.map(docSnap => {
+          const data = docSnap.data();
+          return {
+            id: docSnap.id,
+            ...data,
+            likes: Array.isArray(data.likes) ? data.likes : [],
+            reposts: Array.isArray(data.reposts) ? data.reposts : [],
+            commentCount: typeof data.commentCount === 'number' ? data.commentCount : 0,
+            createdAtMs: toMillis(data.createdAt)
+          };
+        });
+        renderTimeline();
+        if (isLoggedIn()) renderMyPagePosts();
+        if (activeModalPostId) renderModalPostDetail(activeModalPostId);
+      }, (error) => {
+        console.error('タイムライン購読エラー:', error);
+        document.getElementById('timeline-feed').innerHTML =
+          '<div class="p-12 text-center text-rose-500 text-sm">タイムラインの読み込みに失敗しました。Firestoreのルール設定を確認してください。</div>';
+      });
+    }
+
+    // Firestore 通知購読
+    function subscribeUserNotifications(uid) {
+      if (!db || !uid) return;
+      if (unsubscribeNotifs) unsubscribeNotifs();
+
+      const q = query(collection(db, 'users', uid, 'notifications'), orderBy('createdAt', 'desc'), limit(40));
+      unsubscribeNotifs = onSnapshot(q, (snapshot) => {
+        notifications = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data(),
+          createdAtMs: toMillis(d.data().createdAt)
+        }));
+        updateNotificationBadges();
+        if (currentTab === 'notifications') renderNotifications();
+      }, (err) => {
+        console.warn('通知購読エラー:', err);
+      });
+    }
+
+    // 通知送信ヘルパー
+    async function sendNotification(targetUid, payload) {
+      if (!db || !isLoggedIn() || !targetUid || targetUid === currentUser.uid) return;
+      try {
+        await addDoc(collection(db, 'users', targetUid, 'notifications'), {
+          ...payload,
+          fromUid: currentUser.uid,
+          fromName: currentUser.name,
+          fromHandle: currentUser.handle,
+          fromAvatarColor: currentUser.avatarColor || '#0ea5e9',
+          fromAvatarUrl: currentUser.avatarUrl || '',
+          read: false,
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.warn('通知送信スキップ:', e);
+      }
+    }
+
+    function setupEventListeners() {
+      const postInput = document.getElementById('post-text-input');
+      postInput.addEventListener('input', () => {
+        document.getElementById('char-counter').textContent = `${postInput.value.length}/500`;
+      });
+
+      document.getElementById('profile-edit-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isLoggedIn() || !db) return;
+
+        const name = document.getElementById('edit-name').value.trim();
+        const handle = document.getElementById('edit-handle').value.trim().replace(/^@/, '');
+        const bio = document.getElementById('edit-bio').value.trim();
+        const avatarUrlInput = document.getElementById('edit-avatar-url').value.trim();
+        const bannerUrlInput = document.getElementById('edit-banner-url').value.trim();
+
+        if (!name || !handle) return;
+
+        let nextAvatarUrl = currentUser.avatarUrl || '';
+        if (avatarUrlInput) {
+          if (!avatarUrlInput.startsWith('https://')) {
+            showToast('アイコンURLは「https://」で始まるものを入力してください', 'error');
+            return;
+          }
+          nextAvatarUrl = avatarUrlInput;
+        } else if (pendingAvatarDataUrl !== null) {
+          nextAvatarUrl = pendingAvatarDataUrl;
+        }
+
+        let nextBannerUrl = currentUser.bannerUrl || '';
+        if (bannerUrlInput) {
+          if (!bannerUrlInput.startsWith('https://')) {
+            showToast('パネル画像URLは「https://」で始まるものを入力してください', 'error');
+            return;
+          }
+          nextBannerUrl = bannerUrlInput;
+        } else if (pendingBannerDataUrl !== null) {
+          nextBannerUrl = pendingBannerDataUrl;
+        }
+
+        const saveBtn = document.getElementById('save-profile-btn');
+        saveBtn.disabled = true;
+
+        try {
+          const updatedFields = {
+            name,
+            handle,
+            bio,
+            avatarColor: currentUser.avatarColor || '#0ea5e9',
+            avatarUrl: nextAvatarUrl,
+            bannerUrl: nextBannerUrl,
+            updatedAt: serverTimestamp()
+          };
+
+          await setDoc(doc(db, 'users', currentUser.uid), updatedFields, { merge: true });
+
+          currentUser = { ...currentUser, ...updatedFields };
+          pendingAvatarDataUrl = null;
+          pendingBannerDataUrl = null;
+
+          // 自分の投稿表示名・アイコンも一括更新
+          const myPosts = posts.filter(p => p.uid === currentUser.uid);
+          if (myPosts.length > 0) {
+            const batch = writeBatch(db);
+            myPosts.forEach(p => {
+              batch.update(doc(db, 'posts', p.id), {
+                name: currentUser.name,
+                handle: currentUser.handle,
+                avatarColor: currentUser.avatarColor,
+                avatarUrl: currentUser.avatarUrl
+              });
+            });
+            await batch.commit();
+          }
+
+          toggleProfileEditForm(false);
+          updateAllUI();
+          showToast('プロフィールと画像を保存しました！', 'success');
+        } catch (err) {
+          console.error('プロフィール保存エラー:', err);
+          showToast('保存に失敗しました: ' + err.message, 'error');
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+    }
+
+    // アイコン＆上部パネル画像の軽量圧縮読み込み
+    function handleProfileImageFile(event, targetKind) {
+      const file = event.target.files[0];
+      if (!file || !isLoggedIn()) return;
+
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+
+          if (targetKind === 'avatar') {
+            const size = 128;
+            canvas.width = size;
+            canvas.height = size;
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            pendingAvatarDataUrl = dataUrl;
+            document.getElementById('edit-avatar-url').value = '';
+            renderAvatarNode(document.getElementById('mypage-avatar-display'), {
+              ...currentUser,
+              avatarUrl: dataUrl
+            });
+            showToast('アイコン画像を読み込みました（「変更を保存する」で確定します）', 'info');
+          } else if (targetKind === 'banner') {
+            const maxW = 720;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round(h * maxW / w);
+              w = maxW;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+            pendingBannerDataUrl = dataUrl;
+            document.getElementById('edit-banner-url').value = '';
+            const bannerImg = document.getElementById('mypage-banner-img');
+            bannerImg.src = dataUrl;
+            bannerImg.classList.remove('hidden');
+            showToast('パネル画像を読み込みました（「変更を保存する」で確定します）', 'info');
+          }
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+          event.target.value = '';
+        }
+      };
+
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        showToast('画像の読み込みに失敗しました', 'error');
+      };
+
+      img.src = objectUrl;
+    }
+
+    async function clearCustomAvatar() {
+      if (!isLoggedIn() || !db) return;
+      try {
+        currentUser.avatarUrl = '';
+        pendingAvatarDataUrl = '';
+        document.getElementById('edit-avatar-url').value = '';
+        await updateDoc(doc(db, 'users', currentUser.uid), { avatarUrl: '' });
+        updateAllUI();
+        showToast('アイコン画像を削除してカラー表示に戻しました', 'info');
+      } catch (e) {
+        showToast('更新に失敗しました', 'error');
+      }
+    }
+
+    async function clearCustomBanner() {
+      if (!isLoggedIn() || !db) return;
+      try {
+        currentUser.bannerUrl = '';
+        pendingBannerDataUrl = '';
+        document.getElementById('edit-banner-url').value = '';
+        await updateDoc(doc(db, 'users', currentUser.uid), { bannerUrl: '' });
+        renderMyPage();
+        showToast('上部パネル画像をデフォルトに戻しました', 'info');
+      } catch (e) {
+        showToast('更新に失敗しました', 'error');
+      }
+    }
+
+    function openProfileEditWithFocus(target) {
+      if (!isLoggedIn()) return;
+      toggleProfileEditForm(true);
+      setTimeout(() => {
+        const inputId = target === 'banner' ? 'edit-banner-url' : 'edit-avatar-url';
+        const el = document.getElementById(inputId);
+        if (el) el.focus();
+      }, 80);
+    }
+
+    // ==================== 認証フロー ====================
+    function openAuthModal() {
+      if (!isFirebaseConfigured) {
+        showToast('firebaseConfig が未設定のためログインできません', 'error');
+        return;
+      }
+      resetAuthModalStep();
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function resetAuthModalStep() {
+      setAuthMode('login');
+      const passInput = document.getElementById('auth-password-input');
+      if (passInput) passInput.value = '';
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById('auth-tab-login');
+      const signupTab = document.getElementById('auth-tab-signup');
+      const submitBtn = document.getElementById('email-auth-submit-btn');
+      const hintEl = document.getElementById('auth-mode-hint');
+      const forgotBtn = document.getElementById('forgot-password-btn');
+
+      const activeClass = 'py-2 rounded-lg bg-white dark:bg-slate-900 text-salt-600 dark:text-salt-400 shadow-xs transition cursor-pointer';
+      const inactiveClass = 'py-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer';
+
+      if (mode === 'signup') {
+        loginTab.className = inactiveClass;
+        signupTab.className = activeClass;
+        submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i><span>この内容で新規登録する</span>';
+        hintEl.textContent = '※ 新しくアカウントを作成します。登録後にプロフィール設定画面が開きます。';
+        forgotBtn.classList.add('hidden');
+      } else {
+        loginTab.className = activeClass;
+        signupTab.className = inactiveClass;
+        submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>メールアドレスでログイン</span>';
+        hintEl.textContent = '※ すでに登録済みのメールアドレスとパスワードを入力してログインします。';
+        forgotBtn.classList.remove('hidden');
+      }
+    }
+
+    // Googleアカウントログイン
+    async function handleGoogleSignIn() {
+      if (!auth) return;
+      const btn = document.getElementById('google-signin-btn');
+      btn.disabled = true;
+
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        closeAuthModal();
+        showToast('Googleアカウントでログインしました！', 'success');
+      } catch (error) {
+        console.error('Google認証エラー:', error);
+        if (error.code !== 'auth/popup-closed-by-user') {
+          showToast('Googleログインに失敗しました: ' + error.message, 'error');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // メールアドレス＋パスワードでの新規登録・ログイン
+    async function handleEmailPasswordAuth(e) {
+      e.preventDefault();
+      if (!auth) return;
+
+      const email = document.getElementById('auth-email-input').value.trim();
+      const password = document.getElementById('auth-password-input').value;
+      if (!email || !password) return;
+
+      const submitBtn = document.getElementById('email-auth-submit-btn');
+      submitBtn.disabled = true;
+
+      try {
+        if (authMode === 'signup') {
+          await createUserWithEmailAndPassword(auth, email, password);
+          closeAuthModal();
+          showToast('アカウントを作成しました！プロフィールを設定してください', 'success');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          closeAuthModal();
+          showToast('ログインしました！', 'success');
+        }
+      } catch (error) {
+        console.error('メール認証エラー:', error);
+        let msg = '認証に失敗しました: ' + error.message;
+        if (error.code === 'auth/email-already-in-use') {
+          msg = 'このメールアドレスはすでに登録されています。「ログイン」タブからログインしてください。';
+        } else if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+          msg = 'メールアドレスまたはパスワードが間違っています。';
+        } else if (error.code === 'auth/weak-password') {
+          msg = 'パスワードは6文字以上で入力してください。';
+        } else if (error.code === 'auth/invalid-email') {
+          msg = '正しいメールアドレスの形式で入力してください。';
+        }
+        showToast(msg, 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    // パスワード再設定メールの送信
+    async function handlePasswordReset() {
+      if (!auth) return;
+      const email = document.getElementById('auth-email-input').value.trim();
+      if (!email) {
+        showToast('先に上の欄にメールアドレスを入力してください', 'info');
+        document.getElementById('auth-email-input').focus();
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast('パスワード再設定用のメールを送信しました！メールボックスを確認してください', 'success');
+      } catch (error) {
+        console.error('パスワード再設定エラー:', error);
+        showToast('再設定メールの送信に失敗しました。メールアドレスを確認してください。', 'error');
+      }
+    }
+
+    // 初回プロフィール登録の保存
+    async function submitInitialProfile(e) {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+
+      const name = document.getElementById('init-name').value.trim();
+      const handle = document.getElementById('init-handle').value.trim().replace(/^@/, '');
+      const bio = document.getElementById('init-bio').value.trim();
+      if (!name || !handle) return;
+
+      const submitBtn = document.getElementById('init-profile-submit-btn');
+      submitBtn.disabled = true;
+
+      try {
+        const profileData = {
+          uid: currentUser.uid,
+          email: currentUser.email || '',
+          name,
+          handle,
+          bio,
+          avatarColor: currentUser.avatarColor || '#0ea5e9',
+          avatarUrl: currentUser.avatarUrl || '',
+          bannerUrl: '',
+          profileCompleted: true,
+          createdAt: serverTimestamp()
+        };
+
+        await setDoc(doc(db, 'users', currentUser.uid), profileData, { merge: true });
+
+        currentUser = { ...currentUser, ...profileData };
+        document.getElementById('profile-setup-modal').classList.add('hidden');
+        subscribeUserNotifications(currentUser.uid);
+        updateAllUI();
+        showToast(`アカウント「${name}」の登録が完了しました！`, 'success');
+      } catch (error) {
+        console.error('初回プロフィール登録エラー:', error);
+        showToast('プロフィールの保存に失敗しました: ' + error.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    // ログアウト
+    async function logoutUser() {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        closeSettingsModal();
+        if (currentTab === 'mypage' || currentTab === 'notifications') {
+          switchTab('home');
+        }
+        showToast('ログアウトしました（ゲスト閲覧モード）', 'info');
+      } catch (error) {
+        console.error('ログアウトエラー:', error);
+        showToast('ログアウトに失敗しました', 'error');
+      }
+    }
+
+    // ==================== ナビゲーション ====================
+    function enterApp(tabName) {
+      if ((tabName === 'mypage' || tabName === 'notifications') && !isLoggedIn()) {
+        showToast('この機能を使うにはログインしてください', 'info');
+        openAuthModal();
+        return;
+      }
+      document.getElementById('title-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      switchTab(tabName);
+    }
+
+    function backToTitle() {
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('title-screen').classList.remove('hidden');
+      updateAllUI();
+    }
+
+    function switchTab(tabName) {
+      if ((tabName === 'mypage' || tabName === 'notifications') && !isLoggedIn()) {
+        showToast('この機能を使うにはログインしてください', 'info');
+        openAuthModal();
+        return;
+      }
+
+      currentTab = tabName;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      ['home', 'notifications', 'mypage'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        const mobBtn = document.getElementById(`mob-nav-${t}`);
+        if (t === tabName) {
+          btn.classList.add('bg-salt-50', 'dark:bg-salt-950/60', 'text-salt-600', 'dark:text-salt-400');
+          btn.classList.remove('text-slate-700', 'dark:text-slate-300');
+          mobBtn.classList.add('text-salt-500');
+          mobBtn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('bg-salt-50', 'dark:bg-salt-950/60', 'text-salt-600', 'dark:text-salt-400');
+          btn.classList.add('text-slate-700', 'dark:text-slate-300');
+          mobBtn.classList.remove('text-salt-500');
+          mobBtn.classList.add('text-slate-500');
+        }
+      });
+
+      if (tabName === 'home') renderTimeline();
+      if (tabName === 'mypage') renderMyPage();
+      if (tabName === 'notifications') renderNotifications();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function focusComposer() {
+      if (!isLoggedIn()) { openAuthModal(); return; }
+      switchTab('home');
+      setTimeout(() => document.getElementById('post-text-input').focus(), 100);
+    }
+
+    function isLoggedIn() {
+      return Boolean(currentUser && currentUser.profileCompleted);
+    }
+
+    function isAdminUser() {
+      return isLoggedIn() && currentUser.uid === ADMIN_UID;
+    }
+
+    // ==================== 投稿・いいね・リポスト・返信・通報 ====================
+    function previewUrlAttachment() {
+      const urlInput = document.getElementById('post-media-url').value.trim();
+      const clearBtn = document.getElementById('clear-url-btn');
+      const hintEl = document.getElementById('url-detect-hint');
+      const previewEl = document.getElementById('composer-media-preview');
+
+      clearBtn.classList.toggle('hidden', !urlInput);
+      previewEl.innerHTML = '';
+
+      if (!urlInput) {
+        previewEl.classList.add('hidden');
+        hintEl.textContent = '※ https:// で始まるURLのみ有効です（YouTubeや画像は自動で埋め込み表示されます）';
+        hintEl.className = 'mt-1 text-[11px] text-slate-400';
+        return;
+      }
+
+      const info = classifyMediaUrl(urlInput);
+      if (info.type === 'invalid') {
+        previewEl.classList.add('hidden');
+        hintEl.textContent = '⚠ セキュリティのため「https://」で始まるURLのみ入力できます';
+        hintEl.className = 'mt-1 text-[11px] text-rose-500 font-bold';
+        return;
+      }
+
+      if (info.type === 'youtube') {
+        hintEl.textContent = '✓ YouTube動画を検出しました（プレーヤー埋め込み表示）';
+        hintEl.className = 'mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold';
+      } else if (info.type === 'image') {
+        hintEl.textContent = '✓ 画像URLを検出しました（画像として表示）';
+        hintEl.className = 'mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold';
+      } else {
+        hintEl.textContent = '✓ Webリンクとして表示されます';
+        hintEl.className = 'mt-1 text-[11px] text-salt-500 font-bold';
+      }
+
+      const mediaNode = buildSafeMediaElement(urlInput);
+      if (mediaNode) {
+        mediaNode.classList.remove('mt-3', 'mt-2');
+        previewEl.appendChild(mediaNode);
+        previewEl.classList.remove('hidden');
+      }
+    }
+
+    function clearMediaUrl() {
+      document.getElementById('post-media-url').value = '';
+      previewUrlAttachment();
+    }
+
+    async function submitPost() {
+      if (!isLoggedIn() || !db) { openAuthModal(); return; }
+
+      const now = Date.now();
+      if (now - lastPostTimestamp < 10000) {
+        const waitSec = Math.ceil((10000 - (now - lastPostTimestamp)) / 1000);
+        showToast(`連続投稿防止のため、あと ${waitSec} 秒お待ちください`, 'error');
+        return;
+      }
+
+      const textEl = document.getElementById('post-text-input');
+      const urlEl = document.getElementById('post-media-url');
+      const text = textEl.value.trim();
+      const mediaUrl = urlEl.value.trim();
+
+      if (!text && !mediaUrl) {
+        showToast('本文またはURLを入力してください', 'error');
+        return;
+      }
+      if (mediaUrl && !mediaUrl.startsWith('https://')) {
+        showToast('URLは「https://」で始まるものだけ投稿できます', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-post-btn');
+      submitBtn.disabled = true;
+
+      try {
+        await addDoc(collection(db, 'posts'), {
+          uid: currentUser.uid,
+          name: currentUser.name,
+          handle: currentUser.handle,
+          avatarColor: currentUser.avatarColor || '#0ea5e9',
+          avatarUrl: currentUser.avatarUrl || '',
+          text,
+          mediaUrl,
+          likes: [],
+          reposts: [],
+          commentCount: 0,
+          createdAt: serverTimestamp()
+        });
+
+        lastPostTimestamp = now;
+        textEl.value = '';
+        document.getElementById('char-counter').textContent = '0/500';
+        clearMediaUrl();
+        showToast('投稿を公開しました！', 'success');
+      } catch (err) {
+        console.error('投稿エラー:', err);
+        showToast('投稿に失敗しました: ' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function deletePost(postId) {
+      if (!isLoggedIn() || !db) return;
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+
+      if (post.uid !== currentUser.uid && !isAdminUser()) {
+        showToast('この投稿を削除する権限がありません', 'error');
+        return;
+      }
+
+      const confirmed = await showConfirmDialog('この投稿を削除しますか？');
+      if (!confirmed) return;
+
+      try {
+        await deleteDoc(doc(db, 'posts', postId));
+        if (activeModalPostId === postId) closePostDetailModal();
+        showToast('投稿を削除しました', 'info');
+      } catch (err) {
+        console.error('削除エラー:', err);
+        showToast('投稿の削除に失敗しました: ' + err.message, 'error');
+      }
+    }
+
+    async function toggleLike(postId) {
+      if (!isLoggedIn() || !db) { openAuthModal(); return; }
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+
+      const isLiked = (post.likes || []).includes(currentUser.uid);
+      const postRef = doc(db, 'posts', postId);
+
+      try {
+        if (isLiked) {
+          await updateDoc(postRef, { likes: arrayRemove(currentUser.uid) });
+        } else {
+          await updateDoc(postRef, { likes: arrayUnion(currentUser.uid) });
+          await sendNotification(post.uid, {
+            type: 'like',
+            postId: post.id,
+            postSnippet: (post.text || post.mediaUrl || '').slice(0, 60)
+          });
+        }
+      } catch (err) {
+        console.error('いいね更新エラー:', err);
+        showToast('操作に失敗しました', 'error');
+      }
+    }
+
+    async function toggleRepost(postId) {
+      if (!isLoggedIn() || !db) { openAuthModal(); return; }
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+
+      const isReposted = (post.reposts || []).includes(currentUser.uid);
+      const postRef = doc(db, 'posts', postId);
+
+      try {
+        if (isReposted) {
+          await updateDoc(postRef, { reposts: arrayRemove(currentUser.uid) });
+          showToast('リポストを取り消しました', 'info');
+        } else {
+          await updateDoc(postRef, { reposts: arrayUnion(currentUser.uid) });
+          showToast('リポストしました', 'success');
+          await sendNotification(post.uid, {
+            type: 'repost',
+            postId: post.id,
+            postSnippet: (post.text || post.mediaUrl || '').slice(0, 60)
+          });
+        }
+      } catch (err) {
+        console.error('リポスト更新エラー:', err);
+        showToast('操作に失敗しました', 'error');
+      }
+    }
+
+    function openPostDetailModal(postId) {
+      activeModalPostId = postId;
+      modalComments = [];
+      renderModalPostDetail(postId);
+      document.getElementById('post-detail-modal').classList.remove('hidden');
+
+      if (!db) return;
+      if (unsubscribeComments) unsubscribeComments();
+
+      const q = query(collection(db, 'posts', postId, 'comments'), orderBy('createdAt', 'asc'));
+      unsubscribeComments = onSnapshot(q, (snapshot) => {
+        modalComments = snapshot.docs.map(d => ({
+          id: d.id,
+          ...d.data(),
+          createdAtMs: toMillis(d.data().createdAt)
+        }));
+        if (activeModalPostId === postId) renderModalPostDetail(postId);
+      }, (err) => {
+        console.error('コメント購読エラー:', err);
+      });
+    }
+
+    function closePostDetailModal() {
+      activeModalPostId = null;
+      modalComments = [];
+      if (unsubscribeComments) {
+        unsubscribeComments();
+        unsubscribeComments = null;
+      }
+      document.getElementById('post-detail-modal').classList.add('hidden');
+    }
+
+    async function submitModalComment() {
+      if (!isLoggedIn() || !db) { openAuthModal(); return; }
+      if (!activeModalPostId) return;
+
+      const inputEl = document.getElementById('modal-comment-input');
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      const post = posts.find(p => p.id === activeModalPostId);
+      if (!post) return;
+
+      const submitBtn = document.getElementById('modal-comment-submit-btn');
+      submitBtn.disabled = true;
+
+      try {
+        await addDoc(collection(db, 'posts', post.id, 'comments'), {
+          uid: currentUser.uid,
+          name: currentUser.name,
+          handle: currentUser.handle,
+          avatarColor: currentUser.avatarColor || '#0ea5e9',
+          avatarUrl: currentUser.avatarUrl || '',
+          text,
+          createdAt: serverTimestamp()
+        });
+
+        await updateDoc(doc(db, 'posts', post.id), {
+          commentCount: increment(1)
+        });
+
+        await sendNotification(post.uid, {
+          type: 'reply',
+          postId: post.id,
+          postSnippet: text.slice(0, 60)
+        });
+
+        inputEl.value = '';
+        showToast('返信しました', 'success');
+      } catch (err) {
+        console.error('返信エラー:', err);
+        showToast('返信の送信に失敗しました: ' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    function openReportModal(postId) {
+      if (!isLoggedIn()) {
+        showToast('通報するにはログインしてください', 'info');
+        openAuthModal();
+        return;
+      }
+      activeReportPostId = postId;
+      document.getElementById('report-reason-input').value = '';
+      document.getElementById('report-modal').classList.remove('hidden');
+    }
+
+    function closeReportModal() {
+      activeReportPostId = null;
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    async function submitReport(e) {
+      e.preventDefault();
+      if (!isLoggedIn() || !activeReportPostId || !db) return;
+
+      const reason = document.getElementById('report-reason-input').value.trim();
+      if (!reason) return;
+
+      try {
+        await addDoc(collection(db, 'reports'), {
+          postId: activeReportPostId,
+          reporterUid: currentUser.uid,
+          reason,
+          createdAt: serverTimestamp()
+        });
+
+        closeReportModal();
+        showToast('通報を受け付けました。ご協力ありがとうございます。', 'success');
+      } catch (err) {
+        console.error('通報送信エラー:', err);
+        showToast('通報の送信に失敗しました: ' + err.message, 'error');
+      }
+    }
+
+    // ==================== UI レンダリング ====================
+    function updateAllUI() {
+      const loggedIn = isLoggedIn();
+
+      document.getElementById('title-logged-in-pill').classList.toggle('hidden', !loggedIn);
+      document.getElementById('title-guest-pill').classList.toggle('hidden', loggedIn);
+
+      document.getElementById('sidebar-user-box').classList.toggle('hidden', !loggedIn);
+      document.getElementById('sidebar-guest-box').classList.toggle('hidden', loggedIn);
+      document.getElementById('composer-box').classList.toggle('hidden', !loggedIn);
+      document.getElementById('guest-feed-banner').classList.toggle('hidden', loggedIn);
+      document.getElementById('mobile-login-btn').classList.toggle('hidden', loggedIn);
+
+      const authActionArea = document.getElementById('settings-auth-action-area');
+      authActionArea.innerHTML = '';
+      if (loggedIn) {
+        const btn = document.createElement('button');
+        btn.className = 'w-full flex items-center gap-3 p-3 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-sm transition cursor-pointer';
+        btn.onclick = logoutUser;
+        btn.innerHTML = '<i class="fa-solid fa-right-from-bracket w-5 text-center"></i><span>ログアウト</span>';
+        authActionArea.appendChild(btn);
+
+        renderAvatarNode(document.getElementById('title-user-avatar'), currentUser);
+        document.getElementById('title-user-name').textContent = currentUser.name;
+        document.getElementById('title-user-handle').textContent = '@' + currentUser.handle;
+
+        renderAvatarNode(document.getElementById('sidebar-avatar'), currentUser);
+        document.getElementById('sidebar-name').textContent = currentUser.name;
+        document.getElementById('sidebar-handle').textContent = '@' + currentUser.handle;
+        renderAvatarNode(document.getElementById('composer-avatar'), currentUser);
+
+        renderMyPage();
+      } else {
+        const btn = document.createElement('button');
+        btn.className = 'w-full py-2.5 rounded-xl bg-salt-500 hover:bg-salt-600 text-white font-bold text-sm transition cursor-pointer';
+        btn.textContent = 'ログイン / 新規登録';
+        btn.onclick = () => { closeSettingsModal(); openAuthModal(); };
+        authActionArea.appendChild(btn);
+      }
+
+      updateNotificationBadges();
+      renderTimeline();
+      renderNotifications();
+    }
+
+    function renderAvatarNode(el, userObj) {
+      if (!el || !userObj) return;
+      el.innerHTML = '';
+      const initial = (userObj.name || 'U').charAt(0).toUpperCase();
+      el.style.backgroundColor = userObj.avatarColor || '#0ea5e9';
+
+      if (userObj.avatarUrl) {
+        const img = document.createElement('img');
+        img.src = userObj.avatarUrl;
+        img.alt = userObj.name || 'icon';
+        img.referrerPolicy = 'no-referrer';
+        img.className = 'w-full h-full object-cover';
+        img.onerror = () => {
+          el.innerHTML = '';
+          el.textContent = initial;
+        };
+        el.appendChild(img);
+      } else {
+        el.textContent = initial;
+      }
+    }
+
+    function setFeedFilter(filter) {
+      feedFilter = filter;
+      const allBtn = document.getElementById('filter-all');
+      const vidBtn = document.getElementById('filter-video');
+
+      if (filter === 'all') {
+        allBtn.className = 'flex-1 py-3.5 text-sm font-bold text-center border-b-2 border-salt-500 text-salt-600 dark:text-salt-400 hover:bg-slate-100/60 dark:hover:bg-slate-900/60 transition cursor-pointer';
+        vidBtn.className = 'flex-1 py-3.5 text-sm font-bold text-center border-b-2 border-transparent text-slate-500 hover:bg-slate-100/60 dark:hover:bg-slate-900/60 transition cursor-pointer flex items-center justify-center gap-1.5';
+      } else {
+        vidBtn.className = 'flex-1 py-3.5 text-sm font-bold text-center border-b-2 border-rose-500 text-rose-600 dark:text-rose-400 hover:bg-slate-100/60 dark:hover:bg-slate-900/60 transition cursor-pointer flex items-center justify-center gap-1.5';
+        allBtn.className = 'flex-1 py-3.5 text-sm font-bold text-center border-b-2 border-transparent text-slate-500 hover:bg-slate-100/60 dark:hover:bg-slate-900/60 transition cursor-pointer';
+      }
+      renderTimeline();
+    }
+
+    function renderTimeline() {
+      if (!isFirebaseConfigured) return;
+      const container = document.getElementById('timeline-feed');
+      container.innerHTML = '';
+
+      let filtered = posts;
+      if (feedFilter === 'video') {
+        filtered = posts.filter(p => classifyMediaUrl(p.mediaUrl).type === 'youtube');
+      }
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'p-12 text-center text-slate-400 text-sm';
+        empty.textContent = feedFilter === 'video' ? 'YouTube動画の投稿はまだありません' : '投稿がまだありません。最初の投稿をしてみよう！';
+        container.appendChild(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach(post => {
+        frag.appendChild(createPostCardElement(post));
+      });
+      container.appendChild(frag);
+    }
+
+    function createPostCardElement(post) {
+      const uid = isLoggedIn() ? currentUser.uid : '';
+      const isLiked = (post.likes || []).includes(uid);
+      const isReposted = (post.reposts || []).includes(uid);
+      const canDelete = isLoggedIn() && (post.uid === uid || isAdminUser());
+
+      const article = document.createElement('article');
+      article.id = `post-card-${post.id}`;
+      article.className = 'p-4 hover:bg-slate-50/80 dark:hover:bg-slate-900/40 transition-colors';
+
+      const row = document.createElement('div');
+      row.className = 'flex gap-3';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-bold text-white text-sm shrink-0 overflow-hidden';
+      renderAvatarNode(avatar, {
+        name: post.name,
+        avatarColor: post.avatarColor,
+        avatarUrl: post.avatarUrl
+      });
+      row.appendChild(avatar);
+
+      const contentCol = document.createElement('div');
+      contentCol.className = 'flex-1 min-w-0';
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between gap-2';
+
+      const userMeta = document.createElement('div');
+      userMeta.className = 'flex items-center gap-1.5 truncate';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate';
+      nameSpan.textContent = post.name;
+
+      const handleSpan = document.createElement('span');
+      handleSpan.className = 'text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate';
+      handleSpan.textContent = '@' + (post.handle || 'user');
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'text-xs text-slate-400 shrink-0';
+      timeSpan.textContent = '· ' + formatRelativeTime(post.createdAtMs || toMillis(post.createdAt));
+
+      userMeta.appendChild(nameSpan);
+      userMeta.appendChild(handleSpan);
+      userMeta.appendChild(timeSpan);
+      header.appendChild(userMeta);
+
+      const rightActions = document.createElement('div');
+      rightActions.className = 'flex items-center gap-1 shrink-0';
+
+      const reportBtn = document.createElement('button');
+      reportBtn.className = 'p-1.5 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs transition cursor-pointer';
+      reportBtn.title = 'この投稿を通報';
+      reportBtn.innerHTML = '<i class="fa-regular fa-flag"></i>';
+      reportBtn.onclick = () => openReportModal(post.id);
+      rightActions.appendChild(reportBtn);
+
+      if (canDelete) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs transition cursor-pointer';
+        delBtn.title = '投稿を削除';
+        delBtn.innerHTML = '<i class="fa-regular fa-trash-can"></i>';
+        delBtn.onclick = () => deletePost(post.id);
+        rightActions.appendChild(delBtn);
+      }
+
+      header.appendChild(rightActions);
+      contentCol.appendChild(header);
+
+      if (post.text) {
+        const textP = document.createElement('p');
+        textP.className = 'mt-1 text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words';
+        textP.textContent = post.text;
+        contentCol.appendChild(textP);
+      }
+
+      if (post.mediaUrl) {
+        const mediaEl = buildSafeMediaElement(post.mediaUrl);
+        if (mediaEl) contentCol.appendChild(mediaEl);
+      }
+
+      const actionsBar = document.createElement('div');
+      actionsBar.className = 'mt-3 flex items-center justify-between max-w-sm text-slate-500 dark:text-slate-400';
+
+      const commentBtn = document.createElement('button');
+      commentBtn.className = 'flex items-center gap-1.5 text-xs sm:text-sm hover:text-salt-500 transition cursor-pointer py-1 px-2 -ml-2 rounded-full hover:bg-salt-50 dark:hover:bg-salt-950/50';
+      commentBtn.innerHTML = `<i class="fa-regular fa-comment text-base"></i><span>${post.commentCount || 0}</span>`;
+      commentBtn.onclick = () => openPostDetailModal(post.id);
+
+      const repostBtn = document.createElement('button');
+      repostBtn.className = `flex items-center gap-1.5 text-xs sm:text-sm ${isReposted ? 'text-emerald-500 font-bold' : 'hover:text-emerald-500'} transition cursor-pointer py-1 px-2 rounded-full hover:bg-emerald-50 dark:hover:bg-emerald-950/50`;
+      repostBtn.innerHTML = `<i class="fa-solid fa-retweet text-base"></i><span>${(post.reposts || []).length}</span>`;
+      repostBtn.onclick = () => toggleRepost(post.id);
+
+      const likeBtn = document.createElement('button');
+      likeBtn.className = `flex items-center gap-1.5 text-xs sm:text-sm ${isLiked ? 'text-rose-500 font-bold' : 'hover:text-rose-500'} transition cursor-pointer py-1 px-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/50`;
+      likeBtn.innerHTML = `<i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart text-base"></i><span>${(post.likes || []).length}</span>`;
+      likeBtn.onclick = () => toggleLike(post.id);
+
+      actionsBar.appendChild(commentBtn);
+      actionsBar.appendChild(repostBtn);
+      actionsBar.appendChild(likeBtn);
+      contentCol.appendChild(actionsBar);
+
+      row.appendChild(contentCol);
+      article.appendChild(row);
+      return article;
+    }
+
+    function renderModalPostDetail(postId) {
+      const post = posts.find(p => p.id === postId);
+      const container = document.getElementById('modal-post-body');
+      container.innerHTML = '';
+
+      if (!post) {
+        const msg = document.createElement('div');
+        msg.className = 'p-8 text-center text-slate-400';
+        msg.textContent = '投稿が見つかりませんでした';
+        container.appendChild(msg);
+        return;
+      }
+
+      container.appendChild(createPostCardElement(post));
+
+      if (modalComments.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'p-8 text-center text-xs text-slate-400';
+        empty.textContent = 'まだ返信コメントはありません。';
+        container.appendChild(empty);
+      } else {
+        modalComments.forEach(c => {
+          const item = document.createElement('div');
+          item.className = 'p-4 flex gap-3 bg-slate-50/50 dark:bg-slate-900/30';
+
+          const av = document.createElement('div');
+          av.className = 'w-8 h-8 rounded-full flex items-center justify-center font-bold text-white text-xs shrink-0 overflow-hidden';
+          renderAvatarNode(av, { name: c.name, avatarColor: c.avatarColor, avatarUrl: c.avatarUrl });
+
+          const body = document.createElement('div');
+          body.className = 'flex-1 min-w-0';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center gap-1.5';
+          const n = document.createElement('span');
+          n.className = 'font-bold text-xs sm:text-sm';
+          n.textContent = c.name;
+          const h = document.createElement('span');
+          h.className = 'text-xs text-slate-400';
+          h.textContent = '@' + c.handle;
+          const t = document.createElement('span');
+          t.className = 'text-xs text-slate-400';
+          t.textContent = '· ' + formatRelativeTime(c.createdAtMs || toMillis(c.createdAt));
+          top.appendChild(n);
+          top.appendChild(h);
+          top.appendChild(t);
+
+          const p = document.createElement('p');
+          p.className = 'mt-1 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words';
+          p.textContent = c.text;
+
+          body.appendChild(top);
+          body.appendChild(p);
+          item.appendChild(av);
+          item.appendChild(body);
+          container.appendChild(item);
+        });
+      }
+    }
+
+    function renderMyPage() {
+      if (!isLoggedIn()) return;
+
+      renderAvatarNode(document.getElementById('mypage-avatar-display'), currentUser);
+
+      const bannerImg = document.getElementById('mypage-banner-img');
+      if (currentUser.bannerUrl) {
+        bannerImg.src = currentUser.bannerUrl;
+        bannerImg.classList.remove('hidden');
+        bannerImg.onerror = () => bannerImg.classList.add('hidden');
+      } else {
+        bannerImg.src = '';
+        bannerImg.classList.add('hidden');
+      }
+
+      document.getElementById('mypage-name-display').textContent = currentUser.name;
+      document.getElementById('mypage-handle-display').textContent = '@' + currentUser.handle;
+      document.getElementById('mypage-bio-display').textContent = currentUser.bio || '';
+
+      document.getElementById('edit-name').value = currentUser.name;
+      document.getElementById('edit-handle').value = currentUser.handle;
+      document.getElementById('edit-bio').value = currentUser.bio || '';
+      document.getElementById('edit-avatar-url').value = (currentUser.avatarUrl && currentUser.avatarUrl.startsWith('https://')) ? currentUser.avatarUrl : '';
+      document.getElementById('edit-banner-url').value = (currentUser.bannerUrl && currentUser.bannerUrl.startsWith('https://')) ? currentUser.bannerUrl : '';
+
+      renderMyPagePosts();
+    }
+
+    function renderMyPagePosts() {
+      if (!isLoggedIn()) return;
+      const myPosts = posts.filter(p => p.uid === currentUser.uid || (p.reposts || []).includes(currentUser.uid));
+      document.getElementById('mypage-post-count').textContent = myPosts.length;
+
+      const listEl = document.getElementById('mypage-posts-list');
+      listEl.innerHTML = '';
+      if (myPosts.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'p-8 text-center text-xs text-slate-400';
+        empty.textContent = 'まだ投稿がありません';
+        listEl.appendChild(empty);
+      } else {
+        myPosts.forEach(p => listEl.appendChild(createPostCardElement(p)));
+      }
+    }
+
+    function toggleProfileEditForm(forceOpen) {
+      const panel = document.getElementById('profile-edit-panel');
+      if (typeof forceOpen === 'boolean') {
+        panel.classList.toggle('hidden', !forceOpen);
+      } else {
+        panel.classList.toggle('hidden');
+      }
+    }
+
+    async function setAvatarColor(hex) {
+      if (!isLoggedIn() || !db) return;
+      try {
+        currentUser.avatarColor = hex;
+        currentUser.avatarUrl = '';
+        pendingAvatarDataUrl = '';
+        document.getElementById('edit-avatar-url').value = '';
+        await updateDoc(doc(db, 'users', currentUser.uid), {
+          avatarColor: hex,
+          avatarUrl: ''
+        });
+        updateAllUI();
+        showToast('アイコンカラーを変更しました', 'info');
+      } catch (e) {
+        showToast('カラー変更に失敗しました', 'error');
+      }
+    }
+
+    function updateNotificationBadges() {
+      const unreadCount = notifications.filter(n => !n.read).length;
+      ['title-notif-badge', 'nav-notif-badge', 'mob-notif-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (unreadCount > 0 && isLoggedIn()) {
+          el.textContent = unreadCount;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    async function markAllNotificationsRead() {
+      if (!isLoggedIn() || !db) return;
+      const unread = notifications.filter(n => !n.read);
+      if (unread.length === 0) return;
+
+      try {
+        const batch = writeBatch(db);
+        unread.forEach(n => {
+          batch.update(doc(db, 'users', currentUser.uid, 'notifications', n.id), { read: true });
+        });
+        await batch.commit();
+        showToast('すべての通知を既読にしました', 'info');
+      } catch (e) {
+        console.error('既読更新エラー:', e);
+      }
+    }
+
+    function renderNotifications() {
+      const listEl = document.getElementById('notifications-list');
+      listEl.innerHTML = '';
+      if (notifications.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'p-12 text-center text-slate-400 text-sm';
+        empty.textContent = '通知はまだありません';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      notifications.forEach(n => {
+        const row = document.createElement('div');
+        row.className = `p-4 flex items-start gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/50 transition ${!n.read ? 'bg-sky-50/60 dark:bg-sky-950/25' : ''}`;
+        row.onclick = () => {
+          if (n.postId) openPostDetailModal(n.postId);
+        };
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-sm';
+        if (n.type === 'like') {
+          iconWrap.classList.add('bg-rose-100', 'dark:bg-rose-950', 'text-rose-500');
+          iconWrap.innerHTML = '<i class="fa-solid fa-heart"></i>';
+        } else if (n.type === 'repost') {
+          iconWrap.classList.add('bg-emerald-100', 'dark:bg-emerald-950', 'text-emerald-500');
+          iconWrap.innerHTML = '<i class="fa-solid fa-retweet"></i>';
+        } else {
+          iconWrap.classList.add('bg-sky-100', 'dark:bg-sky-950', 'text-salt-500');
+          iconWrap.innerHTML = '<i class="fa-solid fa-reply"></i>';
+        }
+
+        const body = document.createElement('div');
+        body.className = 'flex-1 min-w-0';
+
+        const titleP = document.createElement('p');
+        titleP.className = 'text-xs sm:text-sm text-slate-800 dark:text-slate-200';
+        const strongName = document.createElement('strong');
+        strongName.textContent = n.fromName || 'ユーザー';
+        const actionText = document.createElement('span');
+        if (n.type === 'like') actionText.textContent = ' さんがあなたの投稿に高評価しました';
+        else if (n.type === 'repost') actionText.textContent = ' さんがあなたの投稿をリポストしました';
+        else actionText.textContent = ' さんがあなたの投稿に返信しました';
+
+        titleP.appendChild(strongName);
+        titleP.appendChild(actionText);
+        body.appendChild(titleP);
+
+        if (n.postSnippet) {
+          const snip = document.createElement('p');
+          snip.className = 'mt-1 text-xs text-slate-500 dark:text-slate-400 truncate';
+          snip.textContent = n.postSnippet;
+          body.appendChild(snip);
+        }
+
+        const timeP = document.createElement('p');
+        timeP.className = 'mt-1 text-[11px] text-slate-400';
+        timeP.textContent = formatRelativeTime(n.createdAtMs || toMillis(n.createdAt));
+        body.appendChild(timeP);
+
+        row.appendChild(iconWrap);
+        row.appendChild(body);
+        frag.appendChild(row);
+      });
+      listEl.appendChild(frag);
+    }
+
+    function openSettingsModal() { document.getElementById('settings-modal').classList.remove('hidden'); }
+    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+    function openRulesModal() { document.getElementById('rules-modal').classList.remove('hidden'); }
+    function closeRulesModal() { document.getElementById('rules-modal').classList.add('hidden'); }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function formatRelativeTime(timestamp) {
+      const diffSec = Math.floor((Date.now() - timestamp) / 1000);
+      if (diffSec < 10) return 'たった今';
+      if (diffSec < 60) return `${diffSec}秒前`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}分前`;
+      const diffHour = Math.floor(diffMin / 60);
+      if (diffHour < 24) return `${diffHour}時間前`;
+      const d = new Date(timestamp);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    // HTMLの onclick / onsubmit 等から呼び出せるようにグローバル公開
+    Object.assign(window, {
+      openRulesModal,
+      closeRulesModal,
+      toggleDarkMode,
+      openSettingsModal,
+      closeSettingsModal,
+      openAuthModal,
+      closeAuthModal,
+      resetAuthModalStep,
+      setAuthMode,
+      handleGoogleSignIn,
+      handleEmailPasswordAuth,
+      handlePasswordReset,
+      submitInitialProfile,
+      enterApp,
+      backToTitle,
+      switchTab,
+      focusComposer,
+      setFeedFilter,
+      previewUrlAttachment,
+      clearMediaUrl,
+      submitPost,
+      openProfileEditWithFocus,
+      toggleProfileEditForm,
+      clearCustomAvatar,
+      clearCustomBanner,
+      handleProfileImageFile,
+      setAvatarColor,
+      markAllNotificationsRead,
+      closePostDetailModal,
+      submitModalComment,
+      closeReportModal,
+      submitReport
+    });
+  </script>
+</body>
+</html>
