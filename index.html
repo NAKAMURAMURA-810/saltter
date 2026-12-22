@@ -759,6 +759,9 @@
             <div class="flex items-center gap-2 flex-wrap">
               <h3 id="profile-name-display" class="text-xl font-bold"></h3>
               <span id="profile-verified-badge-wrap"></span>
+              <span id="profile-banned-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 text-xs font-bold">
+                <i class="fa-solid fa-ban text-[10px]"></i> 利用停止中
+              </span>
               <span id="profile-private-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">
                 <i class="fa-solid fa-lock text-[10px]"></i> 鍵アカウント
               </span>
@@ -773,7 +776,7 @@
             <p id="profile-birthday-display" class="hidden text-xs text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1.5"></p>
             <p id="profile-bio-display" class="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap mb-3"></p>
 
-            <div class="flex flex-wrap gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <div id="profile-stats-row" class="flex flex-wrap gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               <span><strong id="profile-following-count" class="text-slate-900 dark:text-white">0</strong> フォロー中</span>
               <span id="profile-followers-stat"><strong id="profile-followers-count" class="text-slate-900 dark:text-white">0</strong> フォロワー</span>
               <span><strong id="profile-post-count" class="text-slate-900 dark:text-white">0</strong> 件の投稿</span>
@@ -809,6 +812,12 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- 停止アカウント表示バナー -->
+        <div id="profile-banned-banner" class="hidden mx-4 mb-4 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-300 flex items-center gap-2">
+          <i class="fa-solid fa-ban text-base shrink-0"></i>
+          <span>このアカウントは利用規約違反などにより現在停止されているため、プロフィール・投稿は表示されません。</span>
         </div>
 
         <!-- 自分のプロフィール編集フォーム -->
@@ -940,7 +949,7 @@
         </div>
 
         <!-- プロフィール内タブ分け -->
-        <div class="border-t border-slate-200 dark:border-slate-800">
+        <div id="profile-history-tabs-wrap" class="border-t border-slate-200 dark:border-slate-800">
           <div class="grid grid-cols-2 border-b border-slate-200 dark:border-slate-800">
             <button onclick="setProfileHistoryTab('posts')" id="profile-tab-posts" class="py-3 text-xs sm:text-sm font-bold text-center border-b-2 border-salt-500 text-salt-600 dark:text-salt-400 transition cursor-pointer">
               投稿・引用
@@ -1350,7 +1359,7 @@
         </button>
       </div>
 
-      <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex gap-2">
+      <div id="modal-comment-form-bar" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex gap-2">
         <button type="button" onclick="openStampPickerModal('comment')" class="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-amber-500 flex items-center justify-center shrink-0 cursor-pointer" title="絵文字挿入">
           <i class="fa-regular fa-face-smile"></i>
         </button>
@@ -1836,6 +1845,28 @@
     </div>
   </div>
 
+  <!-- ==================== アカウント停止（BAN）通知モーダル ==================== -->
+  <div id="banned-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-900 rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 mx-auto rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-ban"></i>
+      </div>
+      <div class="space-y-1.5">
+        <h3 class="text-lg font-bold text-rose-600 dark:text-rose-400">アカウントは停止されました</h3>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          利用規約違反などにより、このアカウントは運営によって利用停止（BAN）されました。自動的にログアウトしました。
+        </p>
+      </div>
+      <div id="banned-reason-box" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-left text-xs text-rose-700 dark:text-rose-300 space-y-1">
+        <div class="font-bold">停止理由：</div>
+        <div id="banned-reason-text" class="whitespace-pre-wrap break-words"></div>
+      </div>
+      <button type="button" onclick="closeBannedModal()" class="w-full py-2.5 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm hover:opacity-90 transition cursor-pointer">
+        閉じる（閲覧モードへ）
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== カスタム確認ダイアログ ==================== -->
   <div id="custom-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
@@ -2021,7 +2052,6 @@
     ];
 
     // ==================== v0.4.0 手描き風 SVG スタンプ・限定絵文字・着せ替えテーマ ====================
-    // AI感のない、iPadで描いたようなラフな丸ペン線画＋パステル塗りの塩モチーフSVG
     function makeDoodleStickerSvg(label, faceType = 'happy', bgHex = '#fffdf7', accentHex = '#7dd3fc') {
       const faces = {
         happy: '<circle cx="42" cy="48" r="2.6" fill="#334155"/><circle cx="58" cy="48" r="2.6" fill="#334155"/><path d="M44 55 Q50 61 56 55" stroke="#334155" stroke-width="2.6" stroke-linecap="round" fill="none"/>',
@@ -2141,7 +2171,6 @@
       }
     ];
 
-    // 絵文字コード逆引きマップ
     const EMOJI_LOOKUP = {};
     OFFICIAL_EMOJI_SETS.forEach(s => s.emojis.forEach(e => { EMOJI_LOOKUP[e.code] = e; }));
 
@@ -2156,7 +2185,6 @@
       return span;
     }
 
-    // 着せ替えテーマ（すべてレア以上）
     const OFFICIAL_THEMES = [
       { id: 'default',  title: 'デフォルト',       rarity: 'default', rarityLabel: '無料',  price: 0,   preview: 'linear-gradient(135deg,#f8fafc,#e0f2fe)' },
       { id: 'marine',   title: 'マリンソルト',     rarity: 'rare',    rarityLabel: 'レア',  price: 300, preview: 'linear-gradient(135deg,#06b6d4,#0284c7)' },
@@ -2180,7 +2208,7 @@
     let activeDmMessages = [];
 
     let currentBottomNav = 'home';
-    let homeTopTab = 'latest'; // v0.4.0: 初期表示を「新しい順」に変更
+    let homeTopTab = 'latest';
     let searchTab = 'posts';
     let activeHashtagFilter = '';
     let viewedProfileUid = null;
@@ -2198,21 +2226,18 @@
     let lastPostTimestamp = 0;
     let authMode = 'login';
     let currentShopTab = 'official';
-    let stampPickerTargetScope = 'inline'; // 'inline' | 'modal' | 'comment'
+    let stampPickerTargetScope = 'inline';
 
     let inlineAttachedDataUrl = '';
     let modalAttachedDataUrl = '';
-    let inlineAttachedMediaType = ''; // '' | 'image' | 'video' | 'gif'
+    let inlineAttachedMediaType = '';
     let modalAttachedMediaType = '';
     let inlineAttachedStamp = null;
     let modalAttachedStamp = null;
-    let inlineScheduledAt = '';
-    let modalScheduledAt = '';
 
     let pendingAvatarDataUrl = null;
     let pendingBannerDataUrl = null;
 
-    // カメラ状態
     let cameraTargetScope = 'inline';
     let cameraStream = null;
     let cameraFacingMode = 'environment';
@@ -2231,8 +2256,72 @@
     let unsubscribeAds = null;
 
     let handleCheckTimer = null;
+    let isHandlingBanLogout = false;
 
-    // タイムスタンプ変換ヘルパー
+    // ==================== isBanned 判定 & 強制ログアウト処理 ====================
+    function isUserBanned(userOrUid) {
+      if (!userOrUid) return false;
+      if (typeof userOrUid === 'string') {
+        const u = usersMap[userOrUid];
+        return Boolean(u && u.isBanned === true);
+      }
+      return Boolean(userOrUid.isBanned === true);
+    }
+
+    async function handleForcedBanLogout(userData = null) {
+      if (isHandlingBanLogout) return;
+      isHandlingBanLogout = true;
+      try {
+        if (unsubscribeNotifs) { unsubscribeNotifs(); unsubscribeNotifs = null; }
+        if (unsubscribeDmThreads) { unsubscribeDmThreads(); unsubscribeDmThreads = null; }
+        if (unsubscribeDmMessages) { unsubscribeDmMessages(); unsubscribeDmMessages = null; }
+        if (unsubscribeCommMessages) { unsubscribeCommMessages(); unsubscribeCommMessages = null; }
+
+        [
+          'profile-setup-modal', 'compose-modal', 'post-detail-modal', 'repost-choice-modal',
+          'report-modal', 'settings-modal', 'auth-modal', 'create-community-modal',
+          'camera-modal', 'verification-modal', 'shop-modal', 'stamp-picker-modal',
+          'game-embed-modal', 'achievements-modal', 'ads-modal', 'blocked-modal',
+          'link-email-modal', 'comm-invite-modal', 'comm-password-modal', 'comm-add-channel-modal'
+        ].forEach(id => {
+          document.getElementById(id)?.classList.add('hidden');
+        });
+        stopCameraStream();
+        activeModalPostId = null;
+        activeDmPartner = null;
+        activeCommunityId = null;
+
+        currentUser = null;
+        notifications = [];
+        dmThreads = [];
+        document.documentElement.setAttribute('data-salt-theme', 'default');
+
+        if (auth && auth.currentUser) {
+          await signOut(auth).catch(() => {});
+        }
+
+        const reasonBox = document.getElementById('banned-reason-box');
+        const reasonText = document.getElementById('banned-reason-text');
+        const reason = (userData && typeof userData.banReason === 'string') ? userData.banReason.trim() : '';
+        if (reason) {
+          reasonText.textContent = reason;
+          reasonBox.classList.remove('hidden');
+        } else {
+          reasonBox.classList.add('hidden');
+          reasonText.textContent = '';
+        }
+
+        document.getElementById('banned-modal').classList.remove('hidden');
+        updateAllUI();
+      } finally {
+        setTimeout(() => { isHandlingBanLogout = false; }, 1000);
+      }
+    }
+
+    function closeBannedModal() {
+      document.getElementById('banned-modal').classList.add('hidden');
+    }
+
     function toMillis(ts) {
       if (!ts) return Date.now();
       if (typeof ts.toMillis === 'function') return ts.toMillis();
@@ -2240,7 +2329,6 @@
       return Date.now();
     }
 
-    // JST YYYY-MM-DD
     function getTodayJstStr() {
       const now = new Date();
       const jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
@@ -2250,7 +2338,6 @@
       return `${y}-${m}-${d}`;
     }
 
-    // カスタム確認モーダル（alert/confirm不使用）
     function showConfirmDialog(message) {
       return new Promise((resolve) => {
         const modal = document.getElementById('custom-confirm-modal');
@@ -2423,7 +2510,6 @@
       });
     }
 
-    // 入力中テキストエリアの#ハッシュタグ青色ハイライト同期
     function handleComposerTextChange(scope) {
       const isModal = scope === 'modal';
       const ta = document.getElementById(isModal ? 'modal-post-text-input' : 'post-text-input');
@@ -2478,7 +2564,9 @@
         showBirthday: Boolean(data.showBirthday),
         nameColor: data.nameColor || '',
         verifiedLevel: getVerifiedLevel(data),
-        ...data
+        ...data,
+        isBanned: data.isBanned === true,
+        banReason: typeof data.banReason === 'string' ? data.banReason : ''
       };
     }
 
@@ -2557,7 +2645,6 @@
       subscribeStickerPacks();
       subscribeAdsFeed();
 
-      // 初期ホームタブを「新しい順」に同期
       setHomeTopTab('latest');
 
       const params = new URLSearchParams(window.location.search);
@@ -2581,6 +2668,11 @@
         try {
           const userRef = doc(db, 'users', firebaseUser.uid);
           const userSnap = await getDoc(userRef);
+
+          if (userSnap.exists() && userSnap.data().isBanned === true) {
+            await handleForcedBanLogout(userSnap.data());
+            return;
+          }
 
           if (userSnap.exists() && userSnap.data().profileCompleted) {
             const data = userSnap.data();
@@ -2648,6 +2740,13 @@
           nextMap[d.id] = normalizeUserData(d.id, d.data());
         });
         usersMap = nextMap;
+
+        // リアルタイムでBANされた場合は即座に強制ログアウト
+        if (auth && auth.currentUser && usersMap[auth.currentUser.uid] && usersMap[auth.currentUser.uid].isBanned === true) {
+          handleForcedBanLogout(usersMap[auth.currentUser.uid]);
+          return;
+        }
+
         if (isLoggedIn() && usersMap[currentUser.uid]) {
           currentUser = { ...currentUser, ...usersMap[currentUser.uid] };
           document.documentElement.setAttribute('data-salt-theme', currentUser.activeTheme || 'default');
@@ -2655,10 +2754,27 @@
         }
         if (currentBottomNav === 'profile' && viewedProfileUid) renderProfilePage(viewedProfileUid);
         if (currentBottomNav === 'search') renderSearchResults();
-        if (currentBottomNav === 'dm') renderDmThreads();
-        if (homeTopTab === 'community') renderCommunitiesList();
+        if (currentBottomNav === 'dm') {
+          if (activeDmPartner) openDmChatWithUser(activeDmPartner);
+          else renderDmThreads();
+        }
+        if (currentBottomNav === 'notifications') renderNotifications();
+        updateNotificationBadges();
+        if (homeTopTab === 'community') {
+          if (activeCommunityId) {
+            const curComm = communities.find(c => c.id === activeCommunityId);
+            if (curComm && isUserBanned(curComm.hostUid)) {
+              exitCommunityRoom();
+              showToast('このコミュニティはホスト停止のため表示できません', 'info');
+            }
+          } else {
+            renderCommunitiesList();
+          }
+        }
+        if (activeModalPostId) renderModalPostDetail(activeModalPostId);
+        renderBannerAds();
         renderTimeline();
-      });
+      }, () => {});
     }
 
     function subscribePostsFeed() {
@@ -2732,7 +2848,7 @@
         }));
         updateNotificationBadges();
         if (currentBottomNav === 'notifications') renderNotifications();
-      });
+      }, () => {});
     }
 
     async function sendNotification(targetUid, payload) {
@@ -2891,7 +3007,6 @@
       document.getElementById('camera-no-pii-check').checked = false;
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        // カメラAPI非対応環境では標準カメラファイル入力へフォールバック
         showToast('カメラを起動しています（端末カメラを使用）', 'info');
         document.getElementById(scope === 'modal' ? 'modal-camera-fallback-input' : 'inline-camera-fallback-input').click();
         return;
@@ -2971,11 +3086,9 @@
       img.src = objectUrl;
     }
 
-    // 顔・QR/バーコード・個人情報チェック
     async function analyzeImageForPrivacy(canvas) {
       const reasons = [];
 
-      // 1. ブラウザ標準 FaceDetector API（Chrome/Edge/Android等で高精度顔検出）
       if ('FaceDetector' in window) {
         try {
           const fd = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 5 });
@@ -2986,7 +3099,6 @@
         } catch (e) {}
       }
 
-      // 2. ブラウザ標準 BarcodeDetector API（学生証・チケット等のQR/バーコード検出）
       if ('BarcodeDetector' in window) {
         try {
           const bd = new window.BarcodeDetector();
@@ -2997,7 +3109,6 @@
         } catch (e) {}
       }
 
-      // 3. フォールバック：肌色楕円集中度＋明るい身分証カード領域ヒューリスティック
       try {
         const sCanvas = document.createElement('canvas');
         const sw = 120;
@@ -3023,7 +3134,6 @@
 
             if (inCenter) {
               centerTotal++;
-              // RGB 肌色判定（控えめの保守的条件）
               const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
               const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
               if (r > 95 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 15 && cb >= 77 && cb <= 127 && cr >= 133 && cr <= 173) {
@@ -3034,7 +3144,6 @@
                 const luma = 0.299 * r + 0.587 * g + 0.114 * b;
                 if (luma < 85) centerDarkUpper++;
               }
-              // 白カード状高輝度＋細かい黒インク文字検出（身分証/レシート等の簡易判定）
               if (r > 215 && g > 215 && b > 210) whiteCardPixels++;
               if (r < 70 && g < 70 && b < 70 && x > 0) {
                 const pIdx = (y * sw + (x - 1)) * 4;
@@ -3044,14 +3153,12 @@
           }
         }
 
-        // 中央の広い領域が肌色で、かつ上半分に目・眉のような暗部がある場合は顔とみなして警告ブロック
         const skinRatio = centerTotal ? centerSkin / centerTotal : 0;
         const darkEyeRatio = centerUpperTotal ? centerDarkUpper / centerUpperTotal : 0;
         if (reasons.length === 0 && skinRatio > 0.38 && darkEyeRatio > 0.06 && darkEyeRatio < 0.35) {
           reasons.push('人物の顔に近い特徴が検出されました');
         }
 
-        // 高輝度白カード領域上に高密度の黒文字エッジがある場合は書類・学生証の恐れ
         const whiteRatio = centerTotal ? whiteCardPixels / centerTotal : 0;
         if (reasons.length === 0 && whiteRatio > 0.52 && darkCardLines > 160) {
           reasons.push('書類・カード（個人情報）が写っている可能性があります');
@@ -3155,7 +3262,6 @@
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
 
-          // 端末画像でも顔・QR等の簡易安全チェック
           const check = await analyzeImageForPrivacy(canvas);
           if (!check.safe) {
             showToast(`送信できません：${check.reasons.join(' / ')}`, 'error');
@@ -3190,7 +3296,6 @@
 
       const isGif = file.type === 'image/gif';
       if (!isGif && file.type.startsWith('video/')) {
-        // 動画長さチェック（銅〜白金は30秒以内、虹は3分=180秒以内）
         const duration = await new Promise((resolve) => {
           const v = document.createElement('video');
           const url = URL.createObjectURL(file);
@@ -3207,7 +3312,6 @@
         }
       }
 
-      // Firebase Storage が使える場合はアップロード、不可/軽量GIFはDataURL対応
       if (storage && currentUser) {
         try {
           showToast('GIF・動画をアップロード中...', 'info');
@@ -3224,7 +3328,6 @@
         }
       }
 
-      // Storage権限未設定時の軽量フォールバック（700KB以下）
       if (file.size <= 700 * 1024) {
         const reader = new FileReader();
         reader.onload = () => {
@@ -3286,7 +3389,6 @@
       }
     }
 
-    // 予約投稿UI（金ランク以上）
     function toggleScheduleBox(scope) {
       if (getVerifiedLevel(currentUser) < 4) {
         showToast('予約投稿には認証マーク「金（500P）」が必要です', 'info');
@@ -3424,7 +3526,6 @@
           createdAt: serverTimestamp()
         });
 
-        // 投稿累計カウント & 10件ごとに15P付与
         const nextCount = (currentUser.totalPostsCount || 0) + 1;
         await updateDoc(doc(db, 'users', currentUser.uid), {
           totalPostsCount: increment(1)
@@ -3434,7 +3535,6 @@
           await addPoints(currentUser.uid, 15, `累計${nextCount}件の投稿達成！`);
         }
 
-        // 実績チェック
         await unlockAchievement('first_post');
         if (nextCount >= 10) await unlockAchievement('posts_10');
         if (/#[a-zA-Z0-9_\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\u30FC]+/.test(text)) {
@@ -3470,7 +3570,7 @@
       }
     }
 
-    // ==================== 固定ポスト切替（青ランク1つ / 白金ランク以上3つ） ====================
+    // ==================== 固定ポスト切替 ====================
     async function togglePinPost(postId) {
       if (!isLoggedIn() || !db) return;
       const maxPins = getMaxPinsForUser(currentUser);
@@ -3502,11 +3602,11 @@
       }
     }
 
-    // ==================== リポスト＆引用選択 / いいね（ポイント付与連動） ====================
+    // ==================== リポスト＆引用選択 / いいね ====================
     function openRepostChoiceModal(postId) {
       if (!isLoggedIn()) { openAuthModal(); return; }
       const post = posts.find(p => p.id === postId);
-      if (!post) return;
+      if (!post || isUserBanned(post.uid)) return;
       const isReposted = (post.reposts || []).includes(currentUser.uid);
       document.getElementById('repost-direct-label').textContent = isReposted ? 'リポストを取り消す' : 'リポストする';
       document.getElementById('repost-direct-btn').onclick = () => { closeRepostChoiceModal(); toggleDirectRepost(postId); };
@@ -3521,7 +3621,7 @@
     async function toggleDirectRepost(postId) {
       if (!isLoggedIn() || !db) return;
       const post = posts.find(p => p.id === postId);
-      if (!post) return;
+      if (!post || isUserBanned(post.uid)) return;
 
       const isReposted = (post.reposts || []).includes(currentUser.uid);
       const postRef = doc(db, 'posts', postId);
@@ -3554,7 +3654,7 @@
     async function toggleLike(postId) {
       if (!isLoggedIn() || !db) { openAuthModal(); return; }
       const post = posts.find(p => p.id === postId);
-      if (!post) return;
+      if (!post || isUserBanned(post.uid)) return;
 
       const isLiked = (post.likes || []).includes(currentUser.uid);
       const postRef = doc(db, 'posts', postId);
@@ -3725,7 +3825,7 @@
       }
     }
 
-    // ==================== v0.4.0 ショップ（スタンプ / 絵文字 / 着せ替え / みんなの8枚販売） ====================
+    // ==================== v0.4.0 ショップ ====================
     let sellingSelectedImages = [];
 
     function openShopModal(tab = 'official') {
@@ -3898,11 +3998,12 @@
         });
         area.appendChild(grid);
       } else if (currentShopTab === 'market') {
-        if (customStickerPacks.length === 0) {
+        const visiblePacks = customStickerPacks.filter(p => !isUserBanned(p.creatorUid));
+        if (visiblePacks.length === 0) {
           area.innerHTML = '<div class="p-10 text-center text-xs text-slate-400">まだユーザー出品スタンプがありません。「出品する」タブから最初の1パック（8枚）を出品しよう！</div>';
           return;
         }
-        customStickerPacks.forEach(pack => {
+        visiblePacks.forEach(pack => {
           const owned = pack.creatorUid === currentUser.uid || (currentUser.ownedStickerPacks || []).includes(pack.id);
           const card = document.createElement('div');
           card.className = 'p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-2';
@@ -4142,7 +4243,6 @@
       }
     }
 
-    // スタンプ＆絵文字ピッカー（投稿・コメント入力）
     function openStampPickerModal(scope) {
       if (!isLoggedIn()) { openAuthModal(); return; }
       stampPickerTargetScope = scope;
@@ -4451,7 +4551,7 @@
     }
 
     function renderBannerAds() {
-      const bannerAds = adsList.filter(a => a.placement === 'banner');
+      const bannerAds = adsList.filter(a => a.placement === 'banner' && !isUserBanned(a.uid));
       const sideSlot = document.getElementById('sidebar-banner-ad-slot');
       const mobSlot = document.getElementById('mobile-banner-ad-slot');
       if (!bannerAds.length) {
@@ -4573,7 +4673,7 @@
           createdAtMs: toMillis(d.data().createdAt)
         }));
         if (activeModalPostId === postId) renderModalPostDetail(postId);
-      });
+      }, () => {});
     }
 
     function closePostDetailModal() {
@@ -4614,7 +4714,7 @@
       const text = inputEl.value.trim();
       if (!text) return;
       const post = posts.find(p => p.id === activeModalPostId);
-      if (!post) return;
+      if (!post || isUserBanned(post.uid)) return;
       const submitBtn = document.getElementById('modal-comment-submit-btn');
       submitBtn.disabled = true;
       try {
@@ -4648,20 +4748,25 @@
     function renderModalPostDetail(postId) {
       const post = posts.find(p => p.id === postId);
       const container = document.getElementById('modal-post-body');
+      const formBar = document.getElementById('modal-comment-form-bar');
       container.innerHTML = '';
-      if (!post) {
-        container.innerHTML = '<div class="p-8 text-center text-slate-400 text-sm">投稿が見つかりませんでした</div>';
+      if (!post || isUserBanned(post.uid)) {
+        container.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">${post ? 'この投稿はアカウント停止のため表示できません。' : '投稿が見つかりませんでした'}</div>`;
+        if (formBar) formBar.classList.add('hidden');
         return;
       }
+      if (formBar) formBar.classList.remove('hidden');
+
       container.appendChild(createPostCardElement(post));
-      if (modalComments.length === 0) {
+      const visibleComments = modalComments.filter(c => !isUserBanned(c.uid));
+      if (visibleComments.length === 0) {
         container.innerHTML += '<div class="p-8 text-center text-xs text-slate-400">まだ返信コメントはありません。</div>';
         return;
       }
 
       const byParent = {};
-      const validIds = new Set(modalComments.map(c => c.id));
-      modalComments.forEach(c => {
+      const validIds = new Set(visibleComments.map(c => c.id));
+      visibleComments.forEach(c => {
         const pKey = (c.parentCommentId && validIds.has(c.parentCommentId)) ? c.parentCommentId : 'root';
         if (!byParent[pKey]) byParent[pKey] = [];
         byParent[pKey].push(c);
@@ -4669,6 +4774,7 @@
 
       function renderCommentBranch(parentId, depth) {
         (byParent[parentId] || []).forEach(c => {
+          if (isUserBanned(c.uid)) return;
           const authorProfile = usersMap[c.uid] || c;
           const item = document.createElement('div');
           const indentClass = depth > 0 ? 'pl-8 sm:pl-11 border-l-2 border-salt-200 dark:border-salt-900 ml-4 bg-slate-50/80 dark:bg-slate-900/50' : 'bg-slate-50/40 dark:bg-slate-900/20';
@@ -4769,6 +4875,50 @@
         avatarUrl: samplePost ? samplePost.avatarUrl : ''
       });
 
+      const banned = isUserBanned(profile);
+      const bannedBadge = document.getElementById('profile-banned-badge');
+      const bannedBanner = document.getElementById('profile-banned-banner');
+      const statsRow = document.getElementById('profile-stats-row');
+      const historyTabsWrap = document.getElementById('profile-history-tabs-wrap');
+
+      if (banned) {
+        bannedBadge.classList.remove('hidden');
+        bannedBanner.classList.remove('hidden');
+        statsRow.classList.add('hidden');
+        historyTabsWrap.classList.add('hidden');
+        document.getElementById('profile-header-title').textContent = '停止されたアカウント';
+        document.getElementById('profile-header-title').style.color = '';
+        document.getElementById('profile-header-sub').textContent = '利用停止中';
+        document.getElementById('profile-name-display').textContent = '停止されたアカウント';
+        document.getElementById('profile-name-display').style.color = '';
+        document.getElementById('profile-handle-display').textContent = '';
+        document.getElementById('profile-bio-display').innerHTML = '';
+        document.getElementById('profile-birthday-display').classList.add('hidden');
+        document.getElementById('profile-verified-badge-wrap').innerHTML = '';
+        document.getElementById('profile-private-badge').classList.add('hidden');
+        document.getElementById('profile-temp-badge').classList.add('hidden');
+        document.getElementById('profile-mutual-badge').classList.add('hidden');
+        document.getElementById('profile-banner-img').classList.add('hidden');
+        document.getElementById('profile-edit-banner-btn').classList.add('hidden');
+        document.getElementById('profile-edit-btn').classList.add('hidden');
+        document.getElementById('profile-follow-btn').classList.add('hidden');
+        document.getElementById('profile-dm-btn').classList.add('hidden');
+        document.getElementById('profile-other-menu-wrap').classList.add('hidden');
+        document.getElementById('profile-self-points-card').classList.add('hidden');
+        document.getElementById('profile-scheduled-panel').classList.add('hidden');
+        applyAvatarRing(document.getElementById('profile-avatar-ring'), null);
+        const avDisp = document.getElementById('profile-avatar-display');
+        avDisp.style.backgroundColor = '#64748b';
+        avDisp.innerHTML = '<i class="fa-solid fa-ban text-3xl text-white"></i>';
+        document.getElementById('profile-posts-list').innerHTML = '';
+        return;
+      }
+
+      bannedBadge.classList.add('hidden');
+      bannedBanner.classList.add('hidden');
+      statsRow.classList.remove('hidden');
+      historyTabsWrap.classList.remove('hidden');
+
       const isSelf = isLoggedIn() && currentUser.uid === targetUid;
       const isFollowing = isLoggedIn() && (currentUser.following || []).includes(targetUid);
       const mutual = isLoggedIn() && isMutualFollow(currentUser.uid, targetUid);
@@ -4840,7 +4990,6 @@
         followersStatEl.innerHTML = `<strong class="text-slate-900 dark:text-white">${(profile.followers || []).length}</strong> フォロワー`;
       }
 
-      // 自分のポイント・認証ランク進捗パネル
       const ptsCard = document.getElementById('profile-self-points-card');
       if (isSelf) {
         ptsCard.classList.remove('hidden');
@@ -4868,7 +5017,6 @@
         document.getElementById('edit-avatar-url').value = (profile.avatarUrl && !profile.avatarUrl.startsWith('data:')) ? profile.avatarUrl : '';
         document.getElementById('edit-banner-url').value = (profile.bannerUrl && !profile.bannerUrl.startsWith('data:')) ? profile.bannerUrl : '';
 
-        // 虹ランク特典：名前文字色ボックス表示
         const ncBox = document.getElementById('edit-name-color-box');
         ncBox.classList.toggle('hidden', lvl < 6);
         document.getElementById('edit-name-color-enabled').checked = Boolean(profile.nameColor);
@@ -4877,7 +5025,6 @@
         ptsCard.classList.add('hidden');
       }
 
-      // 自分の予約投稿リスト
       const now = Date.now();
       const myScheduled = isSelf ? posts.filter(p => p.uid === targetUid && p.scheduledAtMs > now) : [];
       const schedPanel = document.getElementById('profile-scheduled-panel');
@@ -4901,13 +5048,12 @@
         schedPanel.classList.add('hidden');
       }
 
-      // 公開投稿リスト（固定ポストを最上部に表示）
       const pinnedIds = new Set(profile.pinnedPostIds || []);
       const authoredAll = posts.filter(p => p.uid === targetUid && (!p.scheduledAtMs || p.scheduledAtMs <= now));
       const authoredPinned = authoredAll.filter(p => pinnedIds.has(p.id));
       const authoredNormal = authoredAll.filter(p => !pinnedIds.has(p.id));
       const authoredSorted = [...authoredPinned, ...authoredNormal];
-      const repostedPosts = posts.filter(p => (p.reposts || []).includes(targetUid) && (!p.scheduledAtMs || p.scheduledAtMs <= now));
+      const repostedPosts = posts.filter(p => (p.reposts || []).includes(targetUid) && !isUserBanned(p.uid) && (!p.scheduledAtMs || p.scheduledAtMs <= now));
 
       document.getElementById('profile-post-count').textContent = authoredAll.length;
       document.getElementById('profile-header-sub').textContent = `${authoredAll.length} 件の投稿`;
@@ -4923,12 +5069,17 @@
       pBtn.className = tabName === 'posts' ? activeCls : inactiveCls;
       rBtn.className = tabName === 'reposts' ? activeCls : inactiveCls;
 
+      if (isUserBanned(viewedProfileUid)) {
+        document.getElementById('profile-posts-list').innerHTML = '';
+        return;
+      }
+
       const prof = usersMap[viewedProfileUid] || {};
       const pinSet = pinnedIds || new Set(prof.pinnedPostIds || []);
       const now = Date.now();
       const authored = cachedAuthored || posts.filter(p => p.uid === viewedProfileUid && (!p.scheduledAtMs || p.scheduledAtMs <= now))
         .sort((a, b) => (pinSet.has(b.id) ? 1 : 0) - (pinSet.has(a.id) ? 1 : 0));
-      const reposted = cachedReposted || posts.filter(p => (p.reposts || []).includes(viewedProfileUid) && (!p.scheduledAtMs || p.scheduledAtMs <= now));
+      const reposted = cachedReposted || posts.filter(p => (p.reposts || []).includes(viewedProfileUid) && !isUserBanned(p.uid) && (!p.scheduledAtMs || p.scheduledAtMs <= now));
       const targetList = tabName === 'posts' ? authored : reposted;
 
       const listEl = document.getElementById('profile-posts-list');
@@ -4944,7 +5095,7 @@
 
     async function toggleFollowViewedUser() {
       if (!isLoggedIn() || !db) { openAuthModal(); return; }
-      if (!viewedProfileUid || viewedProfileUid === currentUser.uid) return;
+      if (!viewedProfileUid || viewedProfileUid === currentUser.uid || isUserBanned(viewedProfileUid)) return;
       const targetUid = viewedProfileUid;
       const isFollowing = (currentUser.following || []).includes(targetUid);
       const myRef = doc(db, 'users', currentUser.uid);
@@ -5010,12 +5161,12 @@
           id: d.id, ...d.data(), updatedAtMs: toMillis(d.data().updatedAt)
         })).sort((a, b) => b.updatedAtMs - a.updatedAtMs);
         if (currentBottomNav === 'dm' && !activeDmPartner) renderDmThreads();
-      });
+      }, () => {});
     }
 
     function startDmWithViewedUser() {
       if (!isLoggedIn()) { openAuthModal(); return; }
-      if (!viewedProfileUid || viewedProfileUid === currentUser.uid) return;
+      if (!viewedProfileUid || viewedProfileUid === currentUser.uid || isUserBanned(viewedProfileUid)) return;
       const partner = usersMap[viewedProfileUid];
       if (!partner) return;
       switchBottomNav('dm');
@@ -5033,7 +5184,7 @@
 
       if (searchTerm) {
         const matched = Object.values(usersMap).filter(u =>
-          u.uid !== currentUser.uid && !isUserBlocked(u.uid) &&
+          u.uid !== currentUser.uid && !isUserBlocked(u.uid) && !isUserBanned(u.uid) &&
           ((u.name || '').toLowerCase().includes(searchTerm) || (u.handle || '').toLowerCase().includes(searchTerm))
         );
         if (!matched.length) { listEl.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">該当するユーザーが見つかりません</div>'; return; }
@@ -5061,11 +5212,16 @@
         return;
       }
 
-      if (!dmThreads.length) {
+      const visibleThreads = dmThreads.filter(thread => {
+        const partnerUid = (thread.participants || []).find(id => id !== currentUser.uid);
+        return !isUserBanned(partnerUid);
+      });
+
+      if (!visibleThreads.length) {
         listEl.innerHTML = '<div class="p-12 text-center text-slate-400 text-sm">DM履歴はまだありません。<br><span class="text-xs">上の検索欄からユーザーを選んでメッセージを送れます。</span></div>';
         return;
       }
-      dmThreads.forEach(thread => {
+      visibleThreads.forEach(thread => {
         const partnerUid = (thread.participants || []).find(id => id !== currentUser.uid);
         const partner = usersMap[partnerUid] || { uid: partnerUid, name: 'ユーザー', handle: 'user', avatarColor: '#0ea5e9', dmEnabled: false };
         const row = document.createElement('div');
@@ -5088,15 +5244,27 @@
       document.getElementById('dm-threads-view').classList.add('hidden');
       document.getElementById('dm-chat-view').classList.remove('hidden');
       renderAvatarNode(document.getElementById('dm-chat-partner-avatar'), partner);
-      document.getElementById('dm-chat-partner-name').textContent = partner.name || 'ユーザー';
-      document.getElementById('dm-chat-partner-handle').textContent = '@' + (partner.handle || 'user');
+      document.getElementById('dm-chat-partner-name').textContent = isUserBanned(partner.uid) ? '停止されたアカウント' : (partner.name || 'ユーザー');
+      document.getElementById('dm-chat-partner-handle').textContent = isUserBanned(partner.uid) ? '' : ('@' + (partner.handle || 'user'));
       document.getElementById('dm-chat-partner-avatar').onclick = () => openUserProfilePage(partner.uid);
       document.getElementById('dm-chat-partner-meta').onclick = () => openUserProfilePage(partner.uid);
 
       const latestPartner = usersMap[partner.uid] || partner;
-      const canSend = Boolean(latestPartner.dmEnabled);
-      document.getElementById('dm-disabled-notice').classList.toggle('hidden', canSend);
+      const partnerBanned = isUserBanned(latestPartner);
+      const canSend = !partnerBanned && Boolean(latestPartner.dmEnabled);
+      const noticeEl = document.getElementById('dm-disabled-notice');
+      noticeEl.textContent = partnerBanned
+        ? 'このアカウントは停止されているため、メッセージを送信できません。'
+        : 'このアカウントはDMの受け取りをオフに設定しているため、メッセージを送信できません。';
+      noticeEl.classList.toggle('hidden', canSend);
       document.getElementById('dm-send-form').classList.toggle('hidden', !canSend);
+
+      if (partnerBanned) {
+        if (unsubscribeDmMessages) { unsubscribeDmMessages(); unsubscribeDmMessages = null; }
+        activeDmMessages = [];
+        document.getElementById('dm-messages-container').innerHTML = '<div class="py-12 text-center text-xs text-slate-400">このアカウントは停止されています。</div>';
+        return;
+      }
 
       const threadId = getDmThreadId(currentUser.uid, partner.uid);
       if (unsubscribeDmMessages) unsubscribeDmMessages();
@@ -5104,7 +5272,7 @@
       unsubscribeDmMessages = onSnapshot(q, (snapshot) => {
         activeDmMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data(), createdAtMs: toMillis(d.data().createdAt) }));
         renderDmMessages();
-      });
+      }, () => {});
     }
 
     function closeDmChat() {
@@ -5143,6 +5311,7 @@
       e.preventDefault();
       if (!isLoggedIn() || !activeDmPartner || !db) return;
       const latestPartner = usersMap[activeDmPartner.uid] || activeDmPartner;
+      if (isUserBanned(latestPartner)) { showToast('このアカウントは停止されているため送信できません', 'error'); return; }
       if (!latestPartner.dmEnabled) { showToast('相手がDM受け取りをオフにしているため送信できません', 'error'); return; }
       const input = document.getElementById('dm-message-input');
       const text = input.value.trim();
@@ -5179,7 +5348,7 @@
             if (currentComm) renderCommunityRoomHeaderAndTabs(currentComm);
           } else renderCommunitiesList();
         }
-      });
+      }, () => {});
     }
 
     function openCreateCommunityModal() {
@@ -5230,7 +5399,10 @@
       listEl.innerHTML = '';
       const qText = (document.getElementById('community-search-input').value || '').trim().toLowerCase();
       const myUid = isLoggedIn() ? currentUser.uid : '';
-      const visible = communities.filter(c => !qText || (c.name || '').toLowerCase().includes(qText) || (c.description || '').toLowerCase().includes(qText));
+      const visible = communities.filter(c =>
+        !isUserBanned(c.hostUid) &&
+        (!qText || (c.name || '').toLowerCase().includes(qText) || (c.description || '').toLowerCase().includes(qText))
+      );
       if (!visible.length) {
         listEl.innerHTML = '<div class="p-10 text-center text-xs text-slate-400">コミュニティがまだありません。「作成する」から最初のコミュニティを作ろう！</div>';
         return;
@@ -5306,7 +5478,7 @@
 
     function openCommunityRoom(commId) {
       const comm = communities.find(c => c.id === commId);
-      if (!comm) return;
+      if (!comm || isUserBanned(comm.hostUid)) return;
       activeCommunityId = commId; activeCommunityChannel = comm.channels[0] || '雑談';
       document.getElementById('community-list-view').classList.add('hidden');
       document.getElementById('community-room-view').classList.remove('hidden');
@@ -5349,9 +5521,9 @@
       unsubscribeCommMessages = onSnapshot(q, (snap) => {
         const filtered = snap.docs
           .map(d => ({ id: d.id, ...d.data(), createdAtMs: toMillis(d.data().createdAt) }))
-          .filter(m => m.channel === channelName);
+          .filter(m => m.channel === channelName && !isUserBanned(m.uid));
         renderCommunityMessages(filtered);
-      });
+      }, () => {});
     }
 
     function renderCommunityMessages(messages) {
@@ -5403,6 +5575,7 @@
       const targetHandle = document.getElementById('comm-invite-handle-input').value.trim().replace(/^@/, '').toLowerCase();
       const targetUser = Object.values(usersMap).find(u => (u.handle || '').toLowerCase() === targetHandle);
       if (!targetUser) { showToast(`@${targetHandle} というアカウントが見つかりません`, 'error'); return; }
+      if (isUserBanned(targetUser)) { showToast('停止中のアカウントは招待できません', 'error'); return; }
       const comm = communities.find(c => c.id === activeCommunityId);
       try {
         await updateDoc(doc(db, 'communities', activeCommunityId), { invitedUids: arrayUnion(targetUser.uid) });
@@ -5491,8 +5664,7 @@
       container.innerHTML = '';
 
       const now = Date.now();
-      // ブロックしているアカウント & 未来の予約投稿を除外
-      let list = posts.filter(p => !isUserBlocked(p.uid) && (!p.scheduledAtMs || p.scheduledAtMs <= now));
+      let list = posts.filter(p => !isUserBlocked(p.uid) && !isUserBanned(p.uid) && (!p.scheduledAtMs || p.scheduledAtMs <= now));
 
       if (homeTopTab === 'following') {
         if (!isLoggedIn()) {
@@ -5502,8 +5674,7 @@
         const followingSet = new Set([...(currentUser.following || []), currentUser.uid]);
         list = list.filter(p => followingSet.has(p.uid));
       } else if (homeTopTab === 'popular') {
-        // 人気順：投稿欄広告を最上部に表示！
-        const feedAds = adsList.filter(a => a.placement === 'feed');
+        const feedAds = adsList.filter(a => a.placement === 'feed' && !isUserBanned(a.uid));
         feedAds.forEach(ad => container.appendChild(buildFeedAdCard(ad)));
 
         list.sort((a, b) => {
@@ -5513,7 +5684,6 @@
           return (b.createdAtMs || 0) - (a.createdAtMs || 0);
         });
       } else {
-        // 新しい順（デフォルト）
         list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
       }
 
@@ -5678,7 +5848,14 @@
       }
 
       if (post.quotePost) {
-        body.appendChild(buildQuoteCardElement(post.quotePost, true));
+        if (isUserBanned(post.quotePost.uid)) {
+          const mutedQuote = document.createElement('div');
+          mutedQuote.className = 'mt-2.5 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/60 text-xs text-slate-400 italic';
+          mutedQuote.textContent = 'この引用元の投稿は、アカウント停止のため表示できません。';
+          body.appendChild(mutedQuote);
+        } else {
+          body.appendChild(buildQuoteCardElement(post.quotePost, true));
+        }
       }
 
       const actions = document.createElement('div');
@@ -5758,7 +5935,7 @@
 
       if (searchTab === 'users') {
         const users = Object.values(usersMap).filter(u =>
-          !isUserBlocked(u.uid) &&
+          !isUserBlocked(u.uid) && !isUserBanned(u.uid) &&
           (!q || (u.name || '').toLowerCase().includes(q) || (u.handle || '').toLowerCase().includes(q) || (u.bio || '').toLowerCase().includes(q))
         );
         if (!users.length) { container.innerHTML = '<div class="p-10 text-center text-xs text-slate-400">該当するアカウントがありません</div>'; return; }
@@ -5794,7 +5971,7 @@
       } else {
         const now = Date.now();
         const filtered = posts.filter(p =>
-          !isUserBlocked(p.uid) &&
+          !isUserBlocked(p.uid) && !isUserBanned(p.uid) &&
           (!p.scheduledAtMs || p.scheduledAtMs <= now) &&
           (!q || (p.text || '').toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q) || (p.handle || '').toLowerCase().includes(q))
         );
@@ -5809,9 +5986,10 @@
     function renderNotifications() {
       const container = document.getElementById('notifications-list');
       container.innerHTML = '';
-      if (!notifications.length) { container.innerHTML = '<div class="p-12 text-center text-slate-400 text-sm">通知はまだありません</div>'; return; }
+      const visibleNotifs = notifications.filter(n => n.type === 'report_warning' || !isUserBanned(n.fromUid));
+      if (!visibleNotifs.length) { container.innerHTML = '<div class="p-12 text-center text-slate-400 text-sm">通知はまだありません</div>'; return; }
 
-      notifications.forEach(n => {
+      visibleNotifs.forEach(n => {
         const row = document.createElement('div');
         row.className = `p-4 flex gap-3 items-start cursor-pointer transition hover:bg-slate-50 dark:hover:bg-slate-900/40 ${!n.read ? 'bg-sky-50/70 dark:bg-sky-950/30' : ''}`;
         row.onclick = () => {
@@ -5852,7 +6030,7 @@
     }
 
     function updateNotificationBadges() {
-      const count = notifications.filter(n => !n.read).length;
+      const count = notifications.filter(n => !n.read && (n.type === 'report_warning' || !isUserBanned(n.fromUid))).length;
       ['side-notif-badge', 'bnav-notif-badge'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -5862,9 +6040,8 @@
     }
 
     // ==================== 認証・仮アカウント・厳格パスワード・生年月日・ID重複チェック ====================
-    function isLoggedIn() { return Boolean(currentUser && currentUser.uid && currentUser.profileCompleted); }
+    function isLoggedIn() { return Boolean(currentUser && currentUser.uid && currentUser.profileCompleted && !isUserBanned(currentUser)); }
 
-    // 厳格パスワード判定：7文字以上、英字・数字・記号を各1つ以上
     function checkPasswordRules(pw) {
       return {
         len: pw.length >= 7,
@@ -5888,14 +6065,11 @@
       box.innerHTML = chip(r.len, '7文字以上') + chip(r.alpha, '英字') + chip(r.digit, '数字') + chip(r.symbol, '記号');
     }
 
-    // Firestore の handles コレクション + 既存 usersMap でID重複チェック
     async function isHandleTaken(rawHandle, excludeUid = '') {
       const clean = (rawHandle || '').trim().replace(/^@/, '').toLowerCase();
       if (!clean) return true;
-      // 1. 既存usersMapチェック（v0.3.0以前のレガシーアカウント保護）
       const mapConflict = Object.values(usersMap).some(u => (u.handle || '').toLowerCase() === clean && u.uid !== excludeUid);
       if (mapConflict) return true;
-      // 2. Firestore handlesコレクションチェック
       if (db) {
         try {
           const snap = await getDoc(doc(db, 'handles', clean));
@@ -5973,7 +6147,15 @@
       try {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
-        await signInWithPopup(auth, provider);
+        const cred = await signInWithPopup(auth, provider);
+        if (db && cred?.user) {
+          const snap = await getDoc(doc(db, 'users', cred.user.uid));
+          if (snap.exists() && snap.data().isBanned === true) {
+            await handleForcedBanLogout(snap.data());
+            closeAuthModal();
+            return;
+          }
+        }
         closeAuthModal();
       } catch (err) {
         if (err.code !== 'auth/popup-closed-by-user') showToast('Googleログインに失敗しました: ' + err.message, 'error');
@@ -5992,7 +6174,6 @@
         return;
       }
 
-      // メール形式でない場合は仮アカウントIDログインとして変換
       const email = rawIdentifier.includes('@') && !rawIdentifier.startsWith('@')
         ? rawIdentifier
         : `${rawIdentifier.replace(/^@/, '').toLowerCase()}@${TEMP_EMAIL_DOMAIN}`;
@@ -6005,7 +6186,15 @@
           await createUserWithEmailAndPassword(auth, email, password);
           showToast('アカウントを作成しました！プロフィールを設定してください', 'success');
         } else {
-          await signInWithEmailAndPassword(auth, email, password);
+          const cred = await signInWithEmailAndPassword(auth, email, password);
+          if (db && cred?.user) {
+            const snap = await getDoc(doc(db, 'users', cred.user.uid));
+            if (snap.exists() && snap.data().isBanned === true) {
+              await handleForcedBanLogout(snap.data());
+              closeAuthModal();
+              return;
+            }
+          }
           showToast('ログインしました！', 'success');
         }
         closeAuthModal();
@@ -6014,7 +6203,6 @@
       } finally { btn.disabled = false; }
     }
 
-    // メールなし：仮アカウント新規作成
     async function handleTempAccountSignup(e) {
       e.preventDefault();
       if (!auth || !db) return;
@@ -6107,7 +6295,6 @@
       } finally { btn.disabled = false; }
     }
 
-    // 仮アカウントへメールアドレス後登録
     function openLinkEmailModal() {
       document.getElementById('link-email-input').value = '';
       document.getElementById('link-email-modal').classList.remove('hidden');
@@ -6300,7 +6487,6 @@
         const bannerInput = document.getElementById('edit-banner-url').value.trim();
         if (!newName || !/^[a-zA-Z0-9_]{1,20}$/.test(newHandle)) return;
 
-        // ID重複チェック（自分の現在ID以外）
         const oldHandle = (currentUser.handle || '').toLowerCase();
         if (newHandle.toLowerCase() !== oldHandle) {
           const taken = await isHandleTaken(newHandle, currentUser.uid);
@@ -6315,7 +6501,6 @@
         if (pendingBannerDataUrl !== null) finalBannerUrl = pendingBannerDataUrl;
         else if (bannerInput) finalBannerUrl = normalizeFlexibleUrl(bannerInput);
 
-        // 虹ランク特典：名前色
         let finalNameColor = currentUser.nameColor || '';
         if (getVerifiedLevel(currentUser) >= 6) {
           finalNameColor = document.getElementById('edit-name-color-enabled').checked ? document.getElementById('edit-name-color').value : '';
@@ -6353,7 +6538,7 @@
           closePostDetailModal(); closeComposeModal(); closeRepostChoiceModal();
           closeReportModal(); closeSettingsModal(); closeRulesModal(); closeAuthModal();
           closeCreateCommunityModal(); closeCameraModal(); closeVerificationModal();
-          closeShopModal(); closeStampPickerModal(); closeGameModal();
+          closeShopModal(); closeStampPickerModal(); closeGameModal(); closeBannedModal();
           document.getElementById('achievements-modal').classList.add('hidden');
           document.getElementById('ads-modal').classList.add('hidden');
           document.getElementById('blocked-modal').classList.add('hidden');
@@ -6422,7 +6607,7 @@
       openShopModal, closeShopModal, switchShopTab, handleSellStickerFiles, submitSellStickerPack,
       openStampPickerModal, closeStampPickerModal,
       openAchievementsModal, openAdsModal, submitNewAd, deleteMyAd,
-      openGameModal, closeGameModal
+      openGameModal, closeGameModal, closeBannedModal
     });
   </script>
 </body>
